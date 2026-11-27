@@ -35,12 +35,24 @@ pub fn load_turn(
         || !valid_hash(&request.native_sha256)
         || !valid_hash(&request.input_sha256)
         || request.max_memory_bytes == 0
-        || request.max_memory_bytes > 256 * 1024 * 1024
+        || request.max_memory_bytes
+            > if version == 6 {
+                2 * 1024 * 1024 * 1024
+            } else {
+                256 * 1024 * 1024
+            }
     {
         return Err("unsupported-input: invalid turn query".into());
     }
     let meta = fs::symlink_metadata(path).map_err(|e| e.to_string())?;
-    if !meta.file_type().is_file() || meta.len() > 64 * 1024 * 1024 {
+    if !meta.file_type().is_file()
+        || meta.len()
+            > if version == 6 {
+                2 * 1024 * 1024 * 1024
+            } else {
+                64 * 1024 * 1024
+            }
+    {
         return Err("artifact-error: invalid turn native file".into());
     }
     let mut file = File::open(path).map_err(|e| e.to_string())?;

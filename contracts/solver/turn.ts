@@ -21,7 +21,7 @@ export const turnPathSchema = z
 export type TurnPath = z.infer<typeof turnPathSchema>;
 export const turnProfileSchema = z
   .object({
-    kind: z.enum(["hu-turn/3", "hu-turn/4", "hu-flop/5"]),
+    kind: z.enum(["hu-turn/3", "hu-turn/4", "hu-flop/5", "hu-flop/6"]),
     flopBets: z
       .tuple([
         z.number().int().nonnegative().max(1000000),
@@ -193,3 +193,43 @@ export const turnPageSchema = z
   })
   .strict();
 export type TurnPage = z.infer<typeof turnPageSchema>;
+// A separately addressed capacity profile. Legacy v4/v5 bounds remain unchanged.
+export const wideFlopInputSchema = flopInputSchema
+  .extend({
+    schemaVersion: z.literal(6),
+    limits: flopInputSchema.shape.limits
+      .extend({
+        maxMemoryBytes: z.number().int().min(1).max(2147483648),
+        maxSeconds: z.number().int().min(1).max(600),
+      })
+      .strict(),
+  })
+  .strict();
+export type WideFlopInput = z.infer<typeof wideFlopInputSchema>;
+export const wideFlopPageQuerySchema = turnPageQuerySchema
+  .extend({
+    schemaVersion: z.literal(6),
+    maxMemoryBytes: z.number().int().min(1).max(2147483648),
+    indices: z.array(z.number().int().min(0).max(1175)).max(100),
+  })
+  .strict();
+export const wideFlopPageSchema = turnPageSchema
+  .extend({
+    schemaVersion: z.literal(6),
+    counts: z.tuple([
+      z.number().int().min(1).max(1176),
+      z.number().int().min(1).max(1176),
+    ]),
+    node: turnPageSchema.shape.node
+      .extend({
+        chanceCards: z.array(turnNodeSchema.shape.chanceCards.element).max(49),
+      })
+      .strict(),
+    rows: turnPageSchema.shape.rows.element
+      .extend({ index: z.number().int().min(0).max(1175) })
+      .strict()
+      .array()
+      .max(100),
+  })
+  .strict();
+export type WideFlopPage = z.infer<typeof wideFlopPageSchema>;

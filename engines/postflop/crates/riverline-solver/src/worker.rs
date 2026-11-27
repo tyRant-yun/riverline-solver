@@ -140,23 +140,27 @@ pub fn serve_model(directory: &Path, model: u8) -> Result<(), String> {
     emit("started", Some(&identity), seq, serde_json::json!({}))?;
     seq += 1;
     let progress = |iterations, exploitability| {
-        if iterations % 1000 == 0 {
+        if iterations % if model == 6 { 10 } else { 1000 } == 0 {
             if emit("progress", Some(&identity), seq, serde_json::json!({"iterations":iterations,"exploitability":exploitability,"unit":"centibb"})).is_err() { cancelled.store(true, Ordering::SeqCst); }
             seq += 1;
         }
     };
-    let result = if model == 5 {
+    let result = if model == 5 || model == 6 {
         let input: riverline_solver::flop::FlopInput =
             serde_json::from_slice(&bytes).map_err(|e| e.to_string())?;
-        if input.schema_version != 5
-            || input
-                .ranges
-                .iter()
-                .any(|r| r.values().filter(|&&w| w > 0.0).count() > 16)
-            || input.limits.max_memory_bytes > 256 * 1024 * 1024
-            || input.limits.max_seconds > 120
+        if input.schema_version != model as u32
+            || input.ranges.iter().any(|r| {
+                r.values().filter(|&&w| w > 0.0).count() > if model == 6 { 1176 } else { 16 }
+            })
+            || input.limits.max_memory_bytes
+                > if model == 6 {
+                    2 * 1024 * 1024 * 1024
+                } else {
+                    256 * 1024 * 1024
+                }
+            || input.limits.max_seconds > if model == 6 { 600 } else { 120 }
         {
-            return Err("unsupported-input: flop/5 product limit".into());
+            return Err(format!("unsupported-input: flop/{model} product limit"));
         }
         riverline_solver::flop::run_flop_controlled(
             input,
@@ -218,6 +222,7 @@ pub fn serve_model(directory: &Path, model: u8) -> Result<(), String> {
                 "riverline-engine/1".into()
             };
             postflop_solver::save_data_to_file(&game, &memo, &native_path, None)?;
+            drop(game);
             let (mut loaded, _): (postflop_solver::PostFlopGame, String) =
                 postflop_solver::load_data_from_file(&native_path, Some(2 * 1024 * 1024 * 1024))?;
             // This supported model has exactly six nodes. Keep each projection separate;

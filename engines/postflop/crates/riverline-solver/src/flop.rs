@@ -20,7 +20,7 @@ pub struct FlopInput {
 
 pub fn build_flop(input: &FlopInput) -> Result<PostFlopGame, String> {
     if !input.locks.is_empty()
-        || input.schema_version != 5
+        || ![5, 6].contains(&input.schema_version)
         || input.board.len() != 3
         || input.case_id.is_empty()
         || input.ranges.iter().any(|r| r.len() > 1326)
