@@ -1,0 +1,37 @@
+{
+  "cacheSha256": "78b4656ddace5efdb84c77811e9e7891982fb9180d9909a770e7ca4a28fd27ad",
+  "sourceSamplesPerClassPair": 20000,
+  "maxOffDiagonalSymmetryError": 2.9802322387695312e-08,
+  "evaluator": "PokerKit 0.7.8 StandardHighHand; independent RNG/physical compatible deals",
+  "limitation": "3 sampled pairs only, not independent certification of the full sampled equity table",
+  "diagonal": "upstream normalizes same-class equity to exactly 0.5 by player symmetry",
+  "checks": [
+    {
+      "hero": "AA",
+      "villain": "KK",
+      "samples": 10000,
+      "cachedEquity": 0.8188499808311462,
+      "independentEquity": 0.8157,
+      "absoluteDifference": 0.0031499808311462596,
+      "threshold": 0.025
+    },
+    {
+      "hero": "AKs",
+      "villain": "QQ",
+      "samples": 10000,
+      "cachedEquity": 0.46072500944137573,
+      "independentEquity": 0.46205,
+      "absoluteDifference": 0.0013249905586242838,
+      "threshold": 0.025
+    },
+    {
+      "hero": "76s",
+      "villain": "AKo",
+      "samples": 10000,
+      "cachedEquity": 0.41577500104904175,
+      "independentEquity": 0.4164,
+      "absoluteDifference": 0.0006249989509582443,
+      "threshold": 0.025
+    }
+  ]
+}

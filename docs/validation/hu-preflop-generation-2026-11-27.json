@@ -1,0 +1,88 @@
+{
+  "upstreamCommit": "b589576b2ee19b9ca7ed188d25571c5e49e6a805",
+  "exporterSha256": "0d23f7fc0df1b1af58f38cffc3579a4d3643315141fc12a45e7fe3bb0516c96d",
+  "binarySha256": "1575398f31201d18d22fe215cc2f334c1f0c2db0658fc0638bf7d5c24909b7a0",
+  "assets": {
+    "leaf_net_v4.bin": "59e53db4909e8c13777f891d3c4de3d2faf0157b7158d564a1776b55ee8d9658",
+    "preflop_eq169.bin": "78b4656ddace5efdb84c77811e9e7891982fb9180d9909a770e7ca4a28fd27ad",
+    "realization_fit.json": "3f3040ca917930fafa0c9ab8982c44d31513321f3e63d44f39b3d2157673bf18"
+  },
+  "iterations": 2000,
+  "threads": 1,
+  "leafBookkeeping": {
+    "pin": "exact",
+    "sum": "dealt",
+    "blocking": false
+  },
+  "runs": [
+    {
+      "stackBb": 100,
+      "file": "hu-100bb-final-2000.raw.json",
+      "rawSha256": "92f4a83dcf3660a5b08eda75d61737e0c05ed7fe0596e88e741a3fde018096ef",
+      "configSha256": "447b2141053b6e60005973210033cdba5ddef27aad8ce33447b828654461f2ad",
+      "gapsBb": [
+        0.0013059819520876337,
+        0.000763437053519252
+      ],
+      "evsBb": [
+        0.12655660116952894,
+        -0.1265566044064979
+      ],
+      "tailLeafDriftPotFraction": 0.0004953812766831339,
+      "actionNodes": 20,
+      "elapsedSeconds": 47.938104299944825,
+      "repeatSha256": "92f4a83dcf3660a5b08eda75d61737e0c05ed7fe0596e88e741a3fde018096ef"
+    },
+    {
+      "stackBb": 50,
+      "file": "hu-50bb-final-2000.raw.json",
+      "rawSha256": "e63f3b0b4570ef0a44e8ea3665a7fbd9cd1518887a13091c914876eff8016a9e",
+      "configSha256": "f5f85aee7757faaa396fc10564656ea392c166a2858db54004b6ccf4b21a4666",
+      "gapsBb": [
+        0.0006360457653640643,
+        0.00033006258749123264
+      ],
+      "evsBb": [
+        0.10323563673873211,
+        -0.10323563371771247
+      ],
+      "tailLeafDriftPotFraction": 8.396333663626297e-05,
+      "actionNodes": 16,
+      "elapsedSeconds": 30.52245149994269
+    },
+    {
+      "stackBb": 30,
+      "file": "hu-30bb-final-2000.raw.json",
+      "rawSha256": "fb3c621e5daedf922ec4e4e84349dea23f8b8493ac857bd2de45238ae606e167",
+      "configSha256": "1fbc714ac062bfcc4a28a055b6ad5fe84dbb04cf38e2eb2685a19401b5b460c4",
+      "gapsBb": [
+        0.0005242818162920786,
+        0.0002512859660744179
+      ],
+      "evsBb": [
+        0.08409850617598393,
+        -0.08409849237124412
+      ],
+      "tailLeafDriftPotFraction": 7.693672437649115e-05,
+      "actionNodes": 14,
+      "elapsedSeconds": 28.072046900051646
+    },
+    {
+      "stackBb": 20,
+      "file": "hu-20bb-final-2000.raw.json",
+      "rawSha256": "589bcbf8fd828ee3c5431a400938cbad2b36d4084b1da3afd11e89cb36908130",
+      "configSha256": "43718a8ede3f45040752af81340ccf4eff77f79f30a6a9ef3cc1b3bbb79c4ddb",
+      "gapsBb": [
+        0.0005668127381126061,
+        0.00021270837681679666
+      ],
+      "evsBb": [
+        0.04392353547689312,
+        -0.04392353530286951
+      ],
+      "tailLeafDriftPotFraction": 4.493079873459706e-05,
+      "actionNodes": 12,
+      "elapsedSeconds": 21.680324399960227
+    }
+  ]
+}

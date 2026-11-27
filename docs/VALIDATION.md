@@ -1,5 +1,7 @@
 # 验证方式
 
+2026-11-27 新增独立公开候选的 [HU 四深度翻前初版与复现方法](PREFLOP-REFERENCE.md)：固定原件、独立算例、实体组合阻断及有限权益抽检。它不改变下述固定原生引擎，不证明完整全街扑克均衡。
+
 ```powershell
 npm ci
 npm run solver:build
