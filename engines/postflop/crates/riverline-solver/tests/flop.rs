@@ -257,3 +257,21 @@ fn flop_input_rejects_wrong_board_silent_clamping_and_memory_overrun() {
     i.limits.max_memory_bytes = 1;
     assert!(run_flop(i).is_err());
 }
+
+#[test]
+fn frozen_json_input_preserves_binary64_range_weights() {
+    // A production source range exposed a one-ULP parse drift in serde_json's
+    // default fast parser, invalidating the exact frozen summary binding.
+    for token in [
+        "0.9998437809731581",
+        "9.367831250078833e-11",
+        "4.349115981009118e-8",
+    ] {
+        let expected: f64 = token.parse().unwrap();
+        let value: serde_json::Value = serde_json::from_str(token).unwrap();
+        assert_eq!(value.as_f64().unwrap().to_bits(), expected.to_bits());
+        let encoded = serde_json::to_vec(&value).unwrap();
+        let restored: serde_json::Value = serde_json::from_slice(&encoded).unwrap();
+        assert_eq!(restored.as_f64().unwrap().to_bits(), expected.to_bits());
+    }
+}
