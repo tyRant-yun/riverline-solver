@@ -5,7 +5,9 @@ import { engineCommandSchema, engineEventSchema, riverInputSchema } from '../con
 import { explicitRiverSchema, nativeQuerySchema, nativePageSchema } from '../contracts/solver/river-tree.ts';
 import { turnInputSchema, flopInputSchema, turnNodeSchema, turnPathSchema, turnPageSchema, turnPageQuerySchema } from '../contracts/solver/turn.ts';
 import { wideFlopInputSchema, wideFlopPageSchema, wideFlopPageQuerySchema } from '../contracts/solver/turn.ts';
+import { widePostflopInputSchema, widePostflopPageSchema, widePostflopPageQuerySchema, widePostflopProfileSchema } from '../contracts/solver/wide-postflop.ts';
 const schemas = { command: engineCommandSchema, event: engineEventSchema, river: riverInputSchema, 'river-tree': explicitRiverSchema, 'native-query': nativeQuerySchema, 'native-page': nativePageSchema, turn: turnInputSchema, flop: flopInputSchema, 'turn-node': turnNodeSchema, 'turn-path': turnPathSchema, 'turn-page': turnPageSchema, 'turn-page-query': turnPageQuerySchema };
 const wide = { 'flop-wide':wideFlopInputSchema,'flop-wide-page':wideFlopPageSchema,'flop-wide-page-query':wideFlopPageQuerySchema };
-for (const [name, schema] of Object.entries({...schemas,...wide})) assert.deepEqual(z.toJSONSchema(schema), JSON.parse(readFileSync(new URL(`../contracts/solver/${name}.schema.json`, import.meta.url), 'utf8')), name);
-console.log(`${Object.keys(schemas).length} legacy and ${Object.keys(wide).length} wide-profile schemas match their TypeScript sources`);
+const postflop = { 'wide-postflop':widePostflopInputSchema, 'wide-postflop-page':widePostflopPageSchema, 'wide-postflop-page-query':widePostflopPageQuerySchema, 'wide-postflop-profile':widePostflopProfileSchema };
+for (const [name, schema] of Object.entries({...schemas,...wide,...postflop})) assert.deepEqual(z.toJSONSchema(schema), JSON.parse(readFileSync(new URL(`../contracts/solver/${name}.schema.json`, import.meta.url), 'utf8')), name);
+console.log(`${Object.keys(schemas).length} legacy, ${Object.keys(wide).length} wide-flop and ${Object.keys(postflop).length} wide-postflop schemas match their TypeScript sources`);

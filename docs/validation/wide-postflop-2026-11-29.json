@@ -1,0 +1,134 @@
+{
+  "oracle": "stdlib-exact-unseen-runouts+constrained-per-hand-BR/1",
+  "wideGate": "complete-cardinality+exchange-symmetry+quality+resources",
+  "binarySha256": "0b4ad0fed9a70774a22aa7c3a380c8d6ebbdb846ac60796afd40ea1bc5f1ad0f",
+  "manifestSha256": "9eed648daaa1b8277f9ad096d26656aa9171b99c7ec066f449cf39b2208cbc42",
+  "results": [
+    {
+      "caseId": "W07-flop-two-sizes",
+      "inputSha256": "1394efe9be2018f7fe76d6f6176956cec9af197733f9dac125eec7ebdf94da34",
+      "outputSha256": "b2f23f836a7f36b417acb1922256b6d8469f7cf3539ea1c0bec4fb7bcb9a0231",
+      "iterations": 3700,
+      "halfNashConvCentibb": 0.0009765625,
+      "stopReason": "quality-target",
+      "memoryBytes": 1862528,
+      "peakWorkingSetBytes": 7512064,
+      "elapsedMs": 1426,
+      "processWallMs": 1467,
+      "independentValueCentibb": 192.77953497325566,
+      "independentNashConvCentibb": 0.0019515963515743806,
+      "actionEvMaxErrorCentibb": 2.349506723930972e-05,
+      "equityMaxError": 7.140516011805431e-09
+    },
+    {
+      "caseId": "W07-turn-two-sizes",
+      "inputSha256": "6fb40bb6053537ca5ae7f8a7bba6f13930a13782364b716474156528bf7eeeee",
+      "outputSha256": "0b4552609959f8ac80318e67aaca7e050bd4fa153b6bf6b7505f6430dfb9a9e2",
+      "iterations": 2290,
+      "halfNashConvCentibb": 0.0008697509765625,
+      "stopReason": "quality-target",
+      "memoryBytes": 180400,
+      "peakWorkingSetBytes": 2592768,
+      "elapsedMs": 27,
+      "processWallMs": 63,
+      "independentValueCentibb": 196.23059881294384,
+      "independentNashConvCentibb": 0.001748253901780572,
+      "actionEvMaxErrorCentibb": 1.4391812442227092e-05,
+      "equityMaxError": 4.3348832412526406e-08
+    },
+    {
+      "caseId": "W07-flop-conditioned-prefix",
+      "inputSha256": "8f618686215e8d7dc2253d38ad117a23d3491fff2152a8a25629ab30235b076a",
+      "outputSha256": "1dd8060e3784527bc8526be8cbfdaf35fc599dd8ad24cff66c3a696460b5927b",
+      "iterations": 0,
+      "halfNashConvCentibb": -3.814697265625e-06,
+      "stopReason": "quality-target",
+      "memoryBytes": 1862528,
+      "peakWorkingSetBytes": 2588672,
+      "elapsedMs": 5,
+      "processWallMs": 53,
+      "independentValueCentibb": 176.3905723905724,
+      "independentNashConvCentibb": 0.0,
+      "actionEvMaxErrorCentibb": 2.3119377374314354e-05,
+      "equityMaxError": 7.140516011805431e-09
+    },
+    {
+      "caseId": "W07-turn-mixed-lock",
+      "inputSha256": "45d2fe2ecc0edbe7b4b4b1ae4cdab06b305151b325567464c845a3f8d4ca2e8e",
+      "outputSha256": "1506ab102e377e2e0c56fed4b23c853c6de2e75780bf05af89c87c8e32e45f4c",
+      "iterations": 10,
+      "halfNashConvCentibb": -3.814697265625e-06,
+      "stopReason": "quality-target",
+      "memoryBytes": 180400,
+      "peakWorkingSetBytes": 2588672,
+      "elapsedMs": 0,
+      "processWallMs": 53,
+      "independentValueCentibb": 157.0303020513419,
+      "independentNashConvCentibb": 9.789611112864804e-07,
+      "actionEvMaxErrorCentibb": 1.6645951745886123e-05,
+      "equityMaxError": 4.3348832412526406e-08
+    },
+    {
+      "caseId": "W07-full-flop",
+      "inputSha256": "0e8b3224e26b301b54c445707a451955823dbec6fe0abd80240d1a144c11ff84",
+      "outputSha256": "6e01db422d4948fee492a690da48ec23b79ecad21ead7e5ad1bb77f07c9599fa",
+      "iterations": 200,
+      "halfNashConvCentibb": 0.2385263442993164,
+      "stopReason": "quality-target",
+      "memoryBytes": 473417568,
+      "peakWorkingSetBytes": 488689664,
+      "elapsedMs": 34385,
+      "processWallMs": 34549,
+      "counts": [
+        1176,
+        1176
+      ],
+      "symmetryEquities": [
+        0.49999999896097347,
+        0.49999999896097347
+      ],
+      "rootActions": [
+        "Check",
+        "Bet(125)",
+        "Bet(250)",
+        "Bet(333)",
+        "Bet(375)",
+        "Bet(500)",
+        "Bet(750)",
+        "Bet(1000)",
+        "AllIn(9750)"
+      ]
+    },
+    {
+      "caseId": "W07-full-turn",
+      "inputSha256": "f1d389012b749ea417124820271e7b8c918c77c3a3d081aba67c680752778034",
+      "outputSha256": "f6a74ff1a7df2cd07499fcc354d47657391466690c1b771c8b2b75c020f4a968",
+      "iterations": 200,
+      "halfNashConvCentibb": 0.24495887756347656,
+      "stopReason": "quality-target",
+      "memoryBytes": 9815456,
+      "peakWorkingSetBytes": 16691200,
+      "elapsedMs": 701,
+      "processWallMs": 790,
+      "counts": [
+        1128,
+        1128
+      ],
+      "symmetryEquities": [
+        0.5000000017437529,
+        0.5000000017437529
+      ],
+      "rootActions": [
+        "Check",
+        "Bet(125)",
+        "Bet(250)",
+        "Bet(333)",
+        "Bet(375)",
+        "Bet(500)",
+        "Bet(750)",
+        "Bet(1000)",
+        "AllIn(9750)"
+      ]
+    }
+  ]
+}

@@ -13,7 +13,7 @@ pub enum RiverAction {
 }
 
 impl RiverAction {
-    fn native(&self) -> Action {
+    pub(crate) fn native(&self) -> Action {
         match *self {
             Self::Check => Action::Check,
             Self::Fold => Action::Fold,

@@ -1,0 +1,11 @@
+{
+  "definition": "wide-postflop-current-street-exact-runouts/1",
+  "thresholds": {"equity": 0.00001, "valueCentibb": 0.02, "metricCentibb": 0.02, "nashConvCentibb": 0.02},
+  "limits": {"maxIterations": 100000, "targetExploitability": 0.001, "maxMemoryBytes": 2147483648, "maxSeconds": 120},
+  "cases": [
+    {"caseId":"W07-flop-two-sizes","board":["2c","7d","Jh"],"pot":200,"stack":2000,"ranges":[{"AcAd":1,"QcQd":0.5},{"KcKd":1,"TcTd":0.25}],"treeLines":[[{"kind":"bet","amount":100}],[{"kind":"bet","amount":200}]],"turnBets":[0,0],"riverBets":[0,0],"locks":[]},
+    {"caseId":"W07-turn-two-sizes","board":["2c","7d","Jh","3s"],"pot":200,"stack":2000,"ranges":[{"AcAd":1,"QcQd":0.5},{"KcKd":1,"TcTd":0.25}],"treeLines":[[{"kind":"bet","amount":100}],[{"kind":"bet","amount":200}]],"turnBets":[0,0],"riverBets":[0,0],"locks":[]},
+    {"caseId":"W07-flop-conditioned-prefix","board":["2c","7d","Jh"],"pot":200,"stack":2000,"ranges":[{"AcAd":1,"QcQd":0.5},{"KcKd":1,"TcTd":0.25}],"treeLines":[[{"kind":"bet","amount":100}],[{"kind":"bet","amount":200}]],"turnBets":[0,0],"riverBets":[0,0],"locks":[{"path":[],"allocations":{"AcAd":[0,1,0],"QcQd":[0,1,0]}},{"path":[0],"allocations":{"KcKd":[1],"TcTd":[1]}},{"path":[1],"allocations":{"KcKd":[0,1],"TcTd":[0,1]}},{"path":[2],"allocations":{"KcKd":[0,1],"TcTd":[0,1]}}]},
+    {"caseId":"W07-turn-mixed-lock","board":["2c","7d","Jh","3s"],"pot":200,"stack":2000,"ranges":[{"AcAd":1,"QcQd":0.5},{"KcKd":1,"TcTd":0.25}],"treeLines":[[{"kind":"bet","amount":100}],[{"kind":"bet","amount":200}]],"turnBets":[0,0],"riverBets":[0,0],"locks":[{"path":[],"allocations":{"AcAd":[0.1,0.2,0.7],"QcQd":[0.7,0.2,0.1]}}]}
+  ]
+}

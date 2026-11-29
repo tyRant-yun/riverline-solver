@@ -140,12 +140,21 @@ pub fn serve_model(directory: &Path, model: u8) -> Result<(), String> {
     emit("started", Some(&identity), seq, serde_json::json!({}))?;
     seq += 1;
     let progress = |iterations, exploitability| {
-        if iterations % if model == 6 { 10 } else { 1000 } == 0 {
+        if iterations % if model >= 6 { 10 } else { 1000 } == 0 {
             if emit("progress", Some(&identity), seq, serde_json::json!({"iterations":iterations,"exploitability":exploitability,"unit":"centibb"})).is_err() { cancelled.store(true, Ordering::SeqCst); }
             seq += 1;
         }
     };
-    let result = if model == 5 || model == 6 {
+    let result = if model == 7 {
+        let input: riverline_solver::wide_postflop::WidePostflopInput =
+            serde_json::from_slice(&bytes).map_err(|e| e.to_string())?;
+        riverline_solver::wide_postflop::run_wide_postflop(
+            input,
+            || cancelled.load(Ordering::SeqCst),
+            progress,
+        )
+        .and_then(|(g, r)| Ok((g, serde_json::to_value(r).map_err(|e| e.to_string())?)))
+    } else if model == 5 || model == 6 {
         let input: riverline_solver::flop::FlopInput =
             serde_json::from_slice(&bytes).map_err(|e| e.to_string())?;
         if input.schema_version != model as u32
@@ -214,7 +223,9 @@ pub fn serve_model(directory: &Path, model: u8) -> Result<(), String> {
             if cancelled.load(Ordering::SeqCst) {
                 return emit("cancelled", Some(&identity), seq, serde_json::json!({}));
             }
-            let memo = if model >= 3 {
+            let memo = if model == 7 {
+                format!("riverline-wide-postflop/7:{}", identity.spec_hash)
+            } else if model >= 3 {
                 format!("riverline-turn/{model}:{}", identity.spec_hash)
             } else if explicit {
                 format!("riverline-river-tree/2:{}", identity.spec_hash)

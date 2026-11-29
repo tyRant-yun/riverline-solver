@@ -18,6 +18,53 @@ fn read_bounded(path: &str, limit: usize) -> Result<Vec<u8>, String> {
 
 fn execute() -> Result<(), String> {
     let args: Vec<String> = env::args().collect();
+    if args.len() == 3 && args[1] == "worker-wide-postflop-page" {
+        return worker::serve_model(std::path::Path::new(&args[2]), 7);
+    }
+    if args.len() == 3 && args[1] == "preflight-wide-postflop-page" {
+        let input: riverline_solver::wide_postflop::WidePostflopInput =
+            serde_json::from_slice(&read_bounded(&args[2], 1024 * 1024)?)
+                .map_err(|e| e.to_string())?;
+        let game = riverline_solver::wide_postflop::build_wide_postflop(&input)?;
+        let memory = game.memory_usage().0;
+        if memory > input.limits.max_memory_bytes {
+            return Err("budget-exceeded: memory".into());
+        }
+        println!("{{\"ok\":true,\"estimatedBytes\":{memory}}}");
+        return Ok(());
+    }
+    if args.len() == 4 && args[1] == "measure-wide-postflop" {
+        use riverline_solver::turn::{query_turn, Step};
+        let bytes = read_bounded(&args[2], 1024 * 1024)?;
+        let input: riverline_solver::wide_postflop::WidePostflopInput =
+            serde_json::from_slice(&bytes).map_err(|e| e.to_string())?;
+        let started = std::time::Instant::now();
+        let (mut game, report) = riverline_solver::wide_postflop::run_wide_postflop(
+            input,
+            || false,
+            |iterations, exploitability| {
+                eprintln!(
+                    "{}",
+                    serde_json::json!({"iterations":iterations,"exploitabilityCentibb":exploitability,"elapsedMs":started.elapsed().as_millis()})
+                );
+            },
+        )?;
+        let root = query_turn(&mut game, &[])?;
+        let action_count = root.actions.len();
+        let mut samples = vec![root];
+        for index in 0..action_count {
+            samples.push(query_turn(&mut game, &[Step::Action { index }])?);
+        }
+        let mut value = serde_json::to_value(report).map_err(|e| e.to_string())?;
+        value["input"] = serde_json::from_slice(&bytes).map_err(|e| e.to_string())?;
+        value["sampleNodes"] = serde_json::to_value(samples).map_err(|e| e.to_string())?;
+        fs::write(
+            &args[3],
+            serde_json::to_vec(&value).map_err(|e| e.to_string())?,
+        )
+        .map_err(|e| e.to_string())?;
+        return Ok(());
+    }
     if args.len() == 3 && args[1] == "worker-flop-wide-page" {
         return worker::serve_model(std::path::Path::new(&args[2]), 6);
     }
