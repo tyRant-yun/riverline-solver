@@ -32,10 +32,7 @@
                 "maximum": 128
               }
             },
-            "required": [
-              "kind",
-              "index"
-            ],
+            "required": ["kind", "index"],
             "additionalProperties": false
           },
           {
@@ -50,10 +47,7 @@
                 "pattern": "^[2-9TJQKA][cdhs]$"
               }
             },
-            "required": [
-              "kind",
-              "card"
-            ],
+            "required": ["kind", "card"],
             "additionalProperties": false
           }
         ]

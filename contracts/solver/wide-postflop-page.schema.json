@@ -24,10 +24,7 @@
                 "maximum": 128
               }
             },
-            "required": [
-              "kind",
-              "index"
-            ],
+            "required": ["kind", "index"],
             "additionalProperties": false
           },
           {
@@ -42,10 +39,7 @@
                 "pattern": "^[2-9TJQKA][cdhs]$"
               }
             },
-            "required": [
-              "kind",
-              "card"
-            ],
+            "required": ["kind", "card"],
             "additionalProperties": false
           }
         ]
@@ -86,11 +80,7 @@
       "properties": {
         "kind": {
           "type": "string",
-          "enum": [
-            "decision",
-            "chance",
-            "terminal"
-          ]
+          "enum": ["decision", "chance", "terminal"]
         },
         "board": {
           "minItems": 3,
@@ -153,10 +143,7 @@
                 ]
               }
             },
-            "required": [
-              "card",
-              "probability"
-            ],
+            "required": ["card", "probability"],
             "additionalProperties": false
           }
         },
@@ -292,10 +279,7 @@
                 ]
               }
             },
-            "required": [
-              "action",
-              "frequency"
-            ],
+            "required": ["action", "frequency"],
             "additionalProperties": false
           }
         },
@@ -321,19 +305,12 @@
                 ]
               }
             },
-            "required": [
-              "hand",
-              "probability"
-            ],
+            "required": ["hand", "probability"],
             "additionalProperties": false
           }
         }
       },
-      "required": [
-        "denominator",
-        "frequencies",
-        "classes"
-      ],
+      "required": ["denominator", "frequencies", "classes"],
       "additionalProperties": false
     }
   },

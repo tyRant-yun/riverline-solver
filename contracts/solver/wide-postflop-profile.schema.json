@@ -16,16 +16,10 @@
               "properties": {
                 "kind": {
                   "type": "string",
-                  "enum": [
-                    "check",
-                    "fold",
-                    "call"
-                  ]
+                  "enum": ["check", "fold", "call"]
                 }
               },
-              "required": [
-                "kind"
-              ],
+              "required": ["kind"],
               "additionalProperties": false
             },
             {
@@ -33,11 +27,7 @@
               "properties": {
                 "kind": {
                   "type": "string",
-                  "enum": [
-                    "bet",
-                    "raise",
-                    "all-in"
-                  ]
+                  "enum": ["bet", "raise", "all-in"]
                 },
                 "amount": {
                   "type": "integer",
@@ -45,10 +35,7 @@
                   "maximum": 1000000
                 }
               },
-              "required": [
-                "kind",
-                "amount"
-              ],
+              "required": ["kind", "amount"],
               "additionalProperties": false
             }
           ]
@@ -96,11 +83,6 @@
       "const": "hu-wide-postflop/7"
     }
   },
-  "required": [
-    "treeLines",
-    "turnBets",
-    "riverBets",
-    "kind"
-  ],
+  "required": ["treeLines", "turnBets", "riverBets", "kind"],
   "additionalProperties": false
 }
