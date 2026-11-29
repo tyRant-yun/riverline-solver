@@ -18,16 +18,88 @@ fn read_bounded(path: &str, limit: usize) -> Result<Vec<u8>, String> {
 
 fn execute() -> Result<(), String> {
     let args: Vec<String> = env::args().collect();
+    if args.len() == 3 && args[1] == "worker-wide-postflop-page" {
+        return worker::serve_model(std::path::Path::new(&args[2]), 7);
+    }
+    if args.len() == 3 && args[1] == "preflight-wide-postflop-page" {
+        let input: riverline_solver::wide_postflop::WidePostflopInput =
+            serde_json::from_slice(&read_bounded(&args[2], 1024 * 1024)?)
+                .map_err(|e| e.to_string())?;
+        let game = riverline_solver::wide_postflop::build_wide_postflop(&input)?;
+        let memory = game.memory_usage().0;
+        if memory > input.limits.max_memory_bytes {
+            return Err("budget-exceeded: memory".into());
+        }
+        println!("{{\"ok\":true,\"estimatedBytes\":{memory}}}");
+        return Ok(());
+    }
+    if args.len() == 4 && args[1] == "measure-wide-postflop" {
+        use riverline_solver::turn::{query_turn, Step};
+        let bytes = read_bounded(&args[2], 1024 * 1024)?;
+        let input: riverline_solver::wide_postflop::WidePostflopInput =
+            serde_json::from_slice(&bytes).map_err(|e| e.to_string())?;
+        let started = std::time::Instant::now();
+        let (mut game, report) = riverline_solver::wide_postflop::run_wide_postflop(
+            input,
+            || false,
+            |iterations, exploitability| {
+                eprintln!(
+                    "{}",
+                    serde_json::json!({"iterations":iterations,"exploitabilityCentibb":exploitability,"elapsedMs":started.elapsed().as_millis()})
+                );
+            },
+        )?;
+        let root = query_turn(&mut game, &[])?;
+        let action_count = root.actions.len();
+        let mut samples = vec![root];
+        for index in 0..action_count {
+            samples.push(query_turn(&mut game, &[Step::Action { index }])?);
+        }
+        let mut value = serde_json::to_value(report).map_err(|e| e.to_string())?;
+        value["input"] = serde_json::from_slice(&bytes).map_err(|e| e.to_string())?;
+        value["sampleNodes"] = serde_json::to_value(samples).map_err(|e| e.to_string())?;
+        fs::write(
+            &args[3],
+            serde_json::to_vec(&value).map_err(|e| e.to_string())?,
+        )
+        .map_err(|e| e.to_string())?;
+        return Ok(());
+    }
+    if args.len() == 3 && args[1] == "worker-flop-wide-page" {
+        return worker::serve_model(std::path::Path::new(&args[2]), 6);
+    }
+    if args.len() == 3 && args[1] == "preflight-flop-wide-page" {
+        let input: riverline_solver::flop::FlopInput =
+            serde_json::from_slice(&read_bounded(&args[2], 262144)?).map_err(|e| e.to_string())?;
+        if input.schema_version != 6
+            || input
+                .ranges
+                .iter()
+                .any(|r| r.values().filter(|&&w| w > 0.0).count() > 1176)
+            || input.limits.max_memory_bytes > 2 * 1024 * 1024 * 1024
+            || input.limits.max_seconds > 600
+        {
+            return Err("unsupported-input: flop/6 product limit".into());
+        }
+        let game = riverline_solver::flop::build_flop(&input)?;
+        let memory = game.memory_usage().0;
+        if memory > input.limits.max_memory_bytes {
+            return Err("budget-exceeded: memory".into());
+        }
+        println!("{{\"ok\":true,\"estimatedBytes\":{memory}}}");
+        return Ok(());
+    }
     if args.len() == 3 && args[1] == "worker-flop-page" {
         return worker::serve_model(std::path::Path::new(&args[2]), 5);
     }
     if args.len() == 3 && args[1] == "preflight-flop-page" {
         let input: riverline_solver::flop::FlopInput =
             serde_json::from_slice(&read_bounded(&args[2], 65536)?).map_err(|e| e.to_string())?;
-        if input
-            .ranges
-            .iter()
-            .any(|r| r.values().filter(|&&w| w > 0.0).count() > 16)
+        if input.schema_version != 5
+            || input
+                .ranges
+                .iter()
+                .any(|r| r.values().filter(|&&w| w > 0.0).count() > 16)
         {
             return Err("unsupported-input: flop/5 at most 16 combos per side".into());
         }
@@ -39,7 +111,9 @@ fn execute() -> Result<(), String> {
         println!("{{\"ok\":true,\"estimatedBytes\":{memory}}}");
         return Ok(());
     }
-    if args.len() == 4 && ["measure-flop", "preflight-flop"].contains(&args[1].as_str()) {
+    if args.len() == 4
+        && ["measure-flop", "trace-flop", "preflight-flop"].contains(&args[1].as_str())
+    {
         use riverline_solver::flop::*;
         use riverline_solver::turn::{query_turn, Step};
         let bytes = read_bounded(&args[2], 1024 * 1024)?;
@@ -51,7 +125,21 @@ fn execute() -> Result<(), String> {
                 .map_err(|e| e.to_string())?;
             return Ok(());
         }
-        let (mut game, report) = run_flop(input)?;
+        let (mut game, report) = if args[1] == "trace-flop" {
+            let started = std::time::Instant::now();
+            run_flop_controlled(
+                input,
+                || false,
+                |iterations, exploitability| {
+                    eprintln!(
+                        "{}",
+                        serde_json::json!({"iterations":iterations,"exploitabilityCentibb":exploitability,"elapsedMs":started.elapsed().as_millis()})
+                    );
+                },
+            )?
+        } else {
+            run_flop(input)?
+        };
         let root = query_turn(&mut game, &[])?;
         let mut selected = vec![root];
         if game.available_actions().len() > 1 {
@@ -280,7 +368,20 @@ fn execute() -> Result<(), String> {
 }
 
 fn main() {
-    if let Err(error) = execute() {
+    // Windows gives the executable's entry thread only a small stack. Native
+    // game/codec frames in debug builds can exhaust it before the handshake.
+    // Keep one computational thread, with an explicit bounded stack.
+    let result = std::thread::Builder::new()
+        .name("riverline-solver".into())
+        .stack_size(8 * 1024 * 1024)
+        .spawn(execute)
+        .map_err(|error| error.to_string())
+        .and_then(|thread| {
+            thread
+                .join()
+                .unwrap_or_else(|_| Err("native solver thread panicked".into()))
+        });
+    if let Err(error) = result {
         eprintln!("{error}");
         process::exit(1);
     }

@@ -35,12 +35,24 @@ pub fn load_turn(
         || !valid_hash(&request.native_sha256)
         || !valid_hash(&request.input_sha256)
         || request.max_memory_bytes == 0
-        || request.max_memory_bytes > 256 * 1024 * 1024
+        || request.max_memory_bytes
+            > if version >= 6 {
+                2 * 1024 * 1024 * 1024
+            } else {
+                256 * 1024 * 1024
+            }
     {
         return Err("unsupported-input: invalid turn query".into());
     }
     let meta = fs::symlink_metadata(path).map_err(|e| e.to_string())?;
-    if !meta.file_type().is_file() || meta.len() > 64 * 1024 * 1024 {
+    if !meta.file_type().is_file()
+        || meta.len()
+            > if version >= 6 {
+                2 * 1024 * 1024 * 1024
+            } else {
+                64 * 1024 * 1024
+            }
+    {
         return Err("artifact-error: invalid turn native file".into());
     }
     let mut file = File::open(path).map_err(|e| e.to_string())?;
@@ -60,13 +72,25 @@ pub fn load_turn(
     let mut reader = BufReader::with_capacity(65536, file);
     let (game, memo): (PostFlopGame, String) =
         load_data_from_std_read(&mut reader, Some(request.max_memory_bytes))?;
-    if memo != format!("riverline-turn/{version}:{}", request.input_sha256) {
+    let expected_memo = if version == 7 {
+        format!("riverline-wide-postflop/7:{}", request.input_sha256)
+    } else {
+        format!("riverline-turn/{version}:{}", request.input_sha256)
+    };
+    if memo != expected_memo {
         return Err("artifact-error: turn model/input mismatch".into());
     }
     if [0, 1].iter().any(|&p| game.private_cards(p).len() > limit) {
         return Err(format!(
             "unsupported-input: turn product limit {limit} combos per side"
         ));
+    }
+    if version == 7
+        && (![3, 4].contains(&game.current_board().len())
+            || (game.current_board().len() == 4
+                && [0, 1].iter().any(|&p| game.private_cards(p).len() > 1128)))
+    {
+        return Err("artifact-error: invalid wide postflop root".into());
     }
     Ok(game)
 }

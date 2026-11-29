@@ -10,6 +10,7 @@ pub mod native_reader;
 pub mod turn;
 pub mod turn_page;
 pub mod turn_reader;
+pub mod wide_postflop;
 
 pub const ENGINE_COMMIT: &str = "9d1509fe5077d019825f833eed04b16d342dfda1";
 
@@ -297,6 +298,10 @@ pub struct Report<T = RiverInput> {
     pub nodes: Vec<Node>,
     pub stop_reason: String,
     pub quality_scope: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub value_model: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub target_model: Option<String>,
 }
 
 /// Run real upstream DCFR steps. Cancellation is checked between iterations.
@@ -377,6 +382,8 @@ pub(crate) fn run_prepared<T>(
         nodes: vec![],
         stop_reason,
         quality_scope,
+        value_model: None,
+        target_model: None,
     };
     Ok((game, report))
 }

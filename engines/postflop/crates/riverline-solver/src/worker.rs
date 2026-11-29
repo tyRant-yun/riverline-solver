@@ -140,23 +140,36 @@ pub fn serve_model(directory: &Path, model: u8) -> Result<(), String> {
     emit("started", Some(&identity), seq, serde_json::json!({}))?;
     seq += 1;
     let progress = |iterations, exploitability| {
-        if iterations % 1000 == 0 {
+        if iterations % if model >= 6 { 10 } else { 1000 } == 0 {
             if emit("progress", Some(&identity), seq, serde_json::json!({"iterations":iterations,"exploitability":exploitability,"unit":"centibb"})).is_err() { cancelled.store(true, Ordering::SeqCst); }
             seq += 1;
         }
     };
-    let result = if model == 5 {
+    let result = if model == 7 {
+        let input: riverline_solver::wide_postflop::WidePostflopInput =
+            serde_json::from_slice(&bytes).map_err(|e| e.to_string())?;
+        riverline_solver::wide_postflop::run_wide_postflop(
+            input,
+            || cancelled.load(Ordering::SeqCst),
+            progress,
+        )
+        .and_then(|(g, r)| Ok((g, serde_json::to_value(r).map_err(|e| e.to_string())?)))
+    } else if model == 5 || model == 6 {
         let input: riverline_solver::flop::FlopInput =
             serde_json::from_slice(&bytes).map_err(|e| e.to_string())?;
-        if input.schema_version != 5
-            || input
-                .ranges
-                .iter()
-                .any(|r| r.values().filter(|&&w| w > 0.0).count() > 16)
-            || input.limits.max_memory_bytes > 256 * 1024 * 1024
-            || input.limits.max_seconds > 120
+        if input.schema_version != model as u32
+            || input.ranges.iter().any(|r| {
+                r.values().filter(|&&w| w > 0.0).count() > if model == 6 { 1176 } else { 16 }
+            })
+            || input.limits.max_memory_bytes
+                > if model == 6 {
+                    2 * 1024 * 1024 * 1024
+                } else {
+                    256 * 1024 * 1024
+                }
+            || input.limits.max_seconds > if model == 6 { 600 } else { 120 }
         {
-            return Err("unsupported-input: flop/5 product limit".into());
+            return Err(format!("unsupported-input: flop/{model} product limit"));
         }
         riverline_solver::flop::run_flop_controlled(
             input,
@@ -210,7 +223,9 @@ pub fn serve_model(directory: &Path, model: u8) -> Result<(), String> {
             if cancelled.load(Ordering::SeqCst) {
                 return emit("cancelled", Some(&identity), seq, serde_json::json!({}));
             }
-            let memo = if model >= 3 {
+            let memo = if model == 7 {
+                format!("riverline-wide-postflop/7:{}", identity.spec_hash)
+            } else if model >= 3 {
                 format!("riverline-turn/{model}:{}", identity.spec_hash)
             } else if explicit {
                 format!("riverline-river-tree/2:{}", identity.spec_hash)
@@ -218,6 +233,7 @@ pub fn serve_model(directory: &Path, model: u8) -> Result<(), String> {
                 "riverline-engine/1".into()
             };
             postflop_solver::save_data_to_file(&game, &memo, &native_path, None)?;
+            drop(game);
             let (mut loaded, _): (postflop_solver::PostFlopGame, String) =
                 postflop_solver::load_data_from_file(&native_path, Some(2 * 1024 * 1024 * 1024))?;
             // This supported model has exactly six nodes. Keep each projection separate;
