@@ -10,6 +10,7 @@ pub mod native_reader;
 pub mod turn;
 pub mod turn_page;
 pub mod turn_reader;
+pub mod utility_model;
 pub mod wide_postflop;
 
 pub const ENGINE_COMMIT: &str = "9d1509fe5077d019825f833eed04b16d342dfda1";

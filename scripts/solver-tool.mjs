@@ -7,6 +7,8 @@ const root = fileURLToPath(new URL("..", import.meta.url));
 const commands = {
   build: ["build", "--release", "--locked"],
   test: ["test", "--workspace", "--locked"],
+  "utility-test": ["test", "--locked", "--test", "utility_model"],
+  "utility-build": ["build", "--release", "--locked", "--bin", "utility-model"],
   fmt: ["fmt", "--all", "--check"],
   format: ["fmt", "--all"],
   clippy: [
