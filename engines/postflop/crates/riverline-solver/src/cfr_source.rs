@@ -4,6 +4,8 @@ use serde::Deserialize;
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 use std::{fs::File, io::Read};
+mod resolver;
+pub(super) use resolver::run as resolve;
 
 const ROOT: usize = 4096;
 const HEADER: usize = 72;
@@ -602,10 +604,7 @@ impl Source {
     }
 }
 
-pub(super) fn run(path: &str, batch: Batch) -> Result<(), String> {
-    if batch.queries.len() > 64 {
-        return Err("batch exceeds 64 queries".into());
-    }
+fn load(path: &str, expected: Option<&str>) -> Result<Source, String> {
     let mut file = File::open(path).map_err(|e| e.to_string())?;
     let len = file.metadata().map_err(|e| e.to_string())?.len();
     if len > MAX_BYTES as u64 {
@@ -616,7 +615,15 @@ pub(super) fn run(path: &str, batch: Batch) -> Result<(), String> {
     if file.read(&mut [0]).map_err(|e| e.to_string())? != 0 {
         return Err("source length changed during open".into());
     }
-    let source = Source::open(bytes, batch.expected_sha256.as_deref())?;
+    Source::open(bytes, expected)
+}
+
+pub(super) fn run(path: &str, batch: Batch) -> Result<(), String> {
+    if batch.queries.len() > 64 {
+        return Err("batch exceeds 64 queries".into());
+    }
+    let source = load(path, batch.expected_sha256.as_deref())?;
+    let len = source.bytes.len();
     let rows: Vec<_> = batch
         .queries
         .iter()
@@ -720,5 +727,22 @@ mod tests {
             }
         }
         assert_eq!(seen.len(), 169);
+    }
+
+    #[test]
+    fn fee_evidence_on_another_branch_refuses_zero_rake_reconstruction() {
+        let mut data = fixture();
+        let terminal = data.len() - HEADER;
+        data[terminal + 56] = 1;
+        for value in [5f32, 10., 10.] {
+            data.extend(value.to_le_bytes());
+        }
+        let valid = Source::open(data.clone(), None).unwrap();
+        resolver::check_payoffs(&valid).unwrap();
+        data[terminal + HEADER..terminal + HEADER + 4].copy_from_slice(&4.9f32.to_le_bytes());
+        let fee = Source::open(data, None).unwrap();
+        assert!(resolver::check_payoffs(&fee)
+            .unwrap_err()
+            .contains("fee adjustment"));
     }
 }

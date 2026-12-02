@@ -19,6 +19,11 @@ fn read_bounded(path: &str, limit: usize) -> Result<Vec<u8>, String> {
 
 fn execute() -> Result<(), String> {
     let args: Vec<String> = env::args().collect();
+    if args.len() == 5 && args[1] == "resolve-cfr" {
+        let request = serde_json::from_slice(&read_bounded(&args[3], 64 * 1024)?)
+            .map_err(|e| e.to_string())?;
+        return cfr_source::resolve(&args[2], request, std::path::Path::new(&args[4]));
+    }
     if args.len() == 4 && args[1] == "query-cfr" {
         let request = serde_json::from_slice(&read_bounded(&args[3], 64 * 1024)?)
             .map_err(|e| e.to_string())?;
