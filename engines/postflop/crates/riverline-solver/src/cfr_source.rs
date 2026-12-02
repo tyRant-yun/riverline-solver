@@ -399,7 +399,16 @@ struct Policy {
 }
 impl Source {
     fn policy(&self, n: Node, h: &Hand) -> Option<Policy> {
-        if n.kind >= 2 || n.street > 3 {
+        if n.kind >= 2 {
+            return None;
+        }
+        if n.children == 1 {
+            return Some(Policy {
+                codes: vec![65535],
+                valid: true,
+            });
+        }
+        if n.street > 3 {
             return None;
         }
         let mut codes: Vec<i32> = (0..n.children - 1)
@@ -486,7 +495,8 @@ impl Source {
                 None => "unavailable-omitted-ancestor",
                 Some(p) if p.valid => {
                     let code = p.codes[pair[1].1];
-                    factors.push(json!({"offset":n.at,"child":pair[1].1,"numerator":code}));
+                    factors.push(json!({"offset":n.at,"child":pair[1].1,"numerator":code,
+                        "origin":if n.children==1 {"only-legal-action"} else {"candidate-u16-policy"}}));
                     point *= code as f64 / 65535.;
                     continue;
                 }
@@ -563,6 +573,7 @@ impl Source {
                     (i + 1 < n.children).then(|| n.at + HEADER + 2 * (i * n.hands + h.column(n)));
                 item["strategy"] = json!({"rawU16":offset.map(|pos|u16_at(&self.bytes,pos)),
                     "byteOffset":offset,"candidateNumerator":p.codes[i],"residual":offset.is_none(),
+                    "origin":if n.children==1 {"only-legal-action"} else {"candidate-u16-policy"},
                     "candidateProbability":(p.valid && !blocked).then(||p.codes[i] as f64/65535.)});
             }
             children.push(item);
@@ -572,8 +583,8 @@ impl Source {
             "offset":n.at,"kind":(["BB/OOP","SB/IP","chance","terminal","root"][n.kind]),
             "contributions":n.paid,"boardRaw":n.public(),"childCount":n.children,"childStart":q.child_start,
             "nextChildStart":(next<n.children).then_some(next),"children":children,"hasCache":n.cached(),
-            "strategyStorage":if n.kind>=2 {"not-a-decision"} else if n.street>3 {"omitted-in-save"}
-                              else if n.children==1 {"single-action-no-array"} else {"action-major-u16"},
+            "strategyStorage":if n.kind>=2 {"not-a-decision"} else if n.children==1 {"single-action-no-array"}
+                              else if n.street>3 {"omitted-in-save"} else {"action-major-u16"},
             "policySemanticsCertified":false});
         if let Some(h) = hand {
             result["hand"] = json!({"name":q.hand,"rawCodes":h.raw,"comboColumn":h.combo,"class":h.label,
@@ -744,5 +755,17 @@ mod tests {
         assert!(resolver::check_payoffs(&fee)
             .unwrap_err()
             .contains("fee adjustment"));
+    }
+
+    #[test]
+    fn single_action_on_an_omitted_street_does_not_need_strategy_bytes() {
+        let src = Source::open(fixture(), None).unwrap();
+        let mut node = src.node(2);
+        node.street = 4;
+        node.hands = COMBOS;
+        let hand = Hand::parse("AsAh").unwrap();
+        assert_eq!(src.policy(node, &hand).unwrap().codes, [65535]);
+        node.children = 2;
+        assert!(src.policy(node, &hand).is_none());
     }
 }
