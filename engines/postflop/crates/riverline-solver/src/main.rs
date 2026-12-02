@@ -19,6 +19,28 @@ fn read_bounded(path: &str, limit: usize) -> Result<Vec<u8>, String> {
 
 fn execute() -> Result<(), String> {
     let args: Vec<String> = env::args().collect();
+    if args.len() == 2 && args[1] == "serve-cfr-index" {
+        return cfr_source::serve_indexed();
+    }
+    if args.len() == 5 && args[1] == "export-cfr-blueprint" {
+        let request =
+            serde_json::from_slice(&read_bounded(&args[3], 65536)?).map_err(|e| e.to_string())?;
+        return cfr_source::export_blueprint(&args[2], request, std::path::Path::new(&args[4]));
+    }
+    if args.len() == 3 && args[1] == "catalog-cfr" {
+        let request =
+            serde_json::from_slice(&read_bounded(&args[2], 65536)?).map_err(|e| e.to_string())?;
+        println!("{}", cfr_source::catalog_blueprints(&request)?);
+        return Ok(());
+    }
+    if args.len() == 4 && args[1] == "verify-cfr-blueprint" {
+        let value = cfr_source::verify_blueprint(std::path::Path::new(&args[2]), &args[3])?;
+        println!(
+            "{}",
+            serde_json::json!({"ok":true,"treeHash":value["treeHash"]})
+        );
+        return Ok(());
+    }
     if args.len() == 5 && args[1] == "resolve-cfr" {
         let request = serde_json::from_slice(&read_bounded(&args[3], 64 * 1024)?)
             .map_err(|e| e.to_string())?;

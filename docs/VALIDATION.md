@@ -1,5 +1,7 @@
 # 验证方式
 
+2026-12-02：[S1 CFR蓝图](CFR-BLUEPRINT.md)33项Rust、fmt/Clippy及旧19个schema门通过；两真实来源逐169行/完整范围/双按钮PokerKit、确定性导出、损坏拒绝、17源能力与暖查询门通过。最终制品回验及198个行动菜单PokerKit合法性通过。原有109项Python、98转牌和4666权益证据复用，未重新认证原始频率或运行S2大树。
+
 2026-11-29新增[宽范围当前街显式树 profile7](WIDE-POSTFLOP.md)：四个小范围精确runout/受约束BR门、完整1176翻牌与1128转牌的多尺寸/后续过牌资源门，见[收据](validation/wide-postflop-2026-11-29.json)。旧schema边界保留；产品集成另验。
 
 本轮新增[宽范围 profile6](WIDE-FLOP.md)：16 Rust、旧12+新3 schema检查通过；独立宽度数值门及600秒完整条件范围三街记录分别保留，产品集成尚待验收。

@@ -1,5 +1,7 @@
 # 原生 CFR 来源读取
 
+2026-12-02新增[S1候选蓝图与同进程有界索引](CFR-BLUEPRINT.md)：离线export/verify/catalog、完整独立因子handoff，旧query-cfr/resolve-cfr行为保留。新工具不生成缓存行动EV或来源认证。
+
 Rust 命令 `query-cfr <source.cfr> <batch.json>` 支持已观察的 HU `fe7954d5` 保存布局。每个进程只读打开一次原件，校验 SHA-256，顺序解析到文件末尾，检查每条父子边的公牌、投入和最小加注，再执行本批查询。读取上限为512 MiB、500万节点、256级深度。每批最多64个查询，每页最多32个子节点或64个组合。
 
 ```json

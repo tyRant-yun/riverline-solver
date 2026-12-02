@@ -4,7 +4,13 @@ use serde::Deserialize;
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 use std::{fs::File, io::Read};
+mod blueprint;
+mod indexed;
 mod resolver;
+pub(super) use blueprint::{
+    catalog as catalog_blueprints, export as export_blueprint, verify as verify_blueprint,
+};
+pub(super) use indexed::serve as serve_indexed;
 pub(super) use resolver::run as resolve;
 
 const ROOT: usize = 4096;
@@ -656,7 +662,7 @@ pub(super) fn run(path: &str, batch: Batch) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    fn header(kind: u8, paid: [u16; 2], children: u16, hands: u32) -> [u8; HEADER] {
+    pub(super) fn header(kind: u8, paid: [u16; 2], children: u16, hands: u32) -> [u8; HEADER] {
         let mut b = [0; HEADER];
         b[0] = kind;
         for (i, p) in paid.iter().enumerate() {
@@ -666,7 +672,7 @@ mod tests {
         b[36..40].copy_from_slice(&hands.to_le_bytes());
         b
     }
-    fn fixture() -> Vec<u8> {
+    pub(super) fn fixture() -> Vec<u8> {
         let mut b = vec![0; ROOT];
         b[..8].copy_from_slice(b"fe7954d5");
         b.extend(header(4, [10, 5], 1, 1326));
