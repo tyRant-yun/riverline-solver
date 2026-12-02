@@ -2,6 +2,7 @@ use riverline_solver::explicit::{build_explicit, run_explicit, ExplicitRiverInpu
 use riverline_solver::{collect, run, RiverInput};
 use std::io::Read;
 use std::{env, fs, process};
+mod cfr_source;
 mod worker;
 
 fn read_bounded(path: &str, limit: usize) -> Result<Vec<u8>, String> {
@@ -18,6 +19,11 @@ fn read_bounded(path: &str, limit: usize) -> Result<Vec<u8>, String> {
 
 fn execute() -> Result<(), String> {
     let args: Vec<String> = env::args().collect();
+    if args.len() == 4 && args[1] == "query-cfr" {
+        let request = serde_json::from_slice(&read_bounded(&args[3], 64 * 1024)?)
+            .map_err(|e| e.to_string())?;
+        return cfr_source::run(&args[2], request);
+    }
     if args.len() == 3 && args[1] == "worker-wide-postflop-page" {
         return worker::serve_model(std::path::Path::new(&args[2]), 7);
     }
