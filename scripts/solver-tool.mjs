@@ -7,6 +7,7 @@ const root = fileURLToPath(new URL("..", import.meta.url));
 const commands = {
   build: ["build", "--release", "--locked"],
   test: ["test", "--workspace", "--locked"],
+  "test-cfr-index": ["test", "--bin", "riverline-solver", "--locked", "cfr_source::indexed::tests"],
   fmt: ["fmt", "--all", "--check"],
   format: ["fmt", "--all"],
   clippy: [

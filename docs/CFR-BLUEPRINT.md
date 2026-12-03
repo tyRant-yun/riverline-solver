@@ -64,3 +64,13 @@ python -X utf8 benchmarks/solver/cfr_blueprint_acceptance.py --binary engines/po
 33项Rust测试、格式/Clippy和旧19个schema门通过。额外拒绝门覆盖SHA/schema错误、非100BB、全源费用、原件/蓝图截断、manifest损坏、缺失/未完成状态、非法频率、反序组合、精确树外尺寸、重复目录、LRU驱逐、65查询上限和未知字段；complete状态也必须绑定实际文件SHA和treeHash，旧制品不覆盖。最终二进制回验两份制品和35个AA列，并独立检查双按钮70前缀的198个行动菜单合法性。实际收据和源文件只留产品专属忽略目录，不入Git。
 
 S1完成后封版；S2的完整1128转牌一般下注/有界再加注、路径相关河牌菜单是下一增量，尚未改profile或运行大树。不把现有数据读取与一个阶段成功宣称通用全街/完整GTO。
+
+## S1.1：事务性 open 修复（2026-12-03）
+
+主负责人在满缓存A/B下复现了S1的P2：尚未验证新文件/SHA就预先驱逐，失败open会丢A；重复open也可能错误移除另一项。现在先完整准备一份候选，所有文件/SHA/结构及记账拒绝都不改原缓存/LRU；仅成功的新快照进入commit时按两项/640MiB限制驱逐。未移除任何容量门。
+
+每次open仍实际读取并验证请求路径、SHA与结构；命中已缓存SHA后才复用旧不可变快照并刷新其MRU，不重复编译蓝图。响应增加`validatedPathOnOpen:true`与`reusedSnapshot`；`opens`仍计成功验证的open次数，不是当前条目数。错误路径、错SHA和损坏文件不会因为SHA曾缓存而悄悄成功。
+
+准备候选时，原缓存和一份新原件/索引/候选编译可能同时驻留。640MiB仅约束提交后缓存记账，不是瞬时RSS上限；原件512MiB与索引原门保留。**排队项**：`compile`当前先展开再检查5000节点/16MiB，须在独立增量前置预算；本次不顺带修改，两份小蓝图不受影响，不宣称候选编译有硬RSS上限。
+
+针对命令为`node scripts/solver-tool.mjs test-cfr-index`（4通过，11过滤）；release构建、fmt/Clippy通过。`benchmarks/solver/cfr_index_transactional_acceptance.py`用最终release二进制运行两真实来源A/B与轻量合成C：错误SHA、错路径、损坏/缺失/超限保持满缓存，A/B仍可查询；重复A复用且保留B；成功C才驱逐B。7场景、11个真实AA查询通过，峰值工作集260124672字节。15份既有S1发布文件SHA不变，未重跑逐列/全范围/时延/策略认证。S1.1收据与集成清单另版本，不覆盖S1证据。

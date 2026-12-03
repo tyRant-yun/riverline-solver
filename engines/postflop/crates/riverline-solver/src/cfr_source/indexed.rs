@@ -59,6 +59,28 @@ impl Cache {
         self.entries.push_back(value);
         Ok(self.entries.back().unwrap())
     }
+    /// Commit a fully prepared new snapshot. All fallible preparation precedes
+    /// this step, so a rejected open cannot evict entries or change their LRU.
+    fn commit(&mut self, candidate: Cached) -> Result<(), String> {
+        if candidate.accounted > CAPACITY {
+            return Err("indexed snapshot exceeds640MiB accounting cap".into());
+        }
+        while !self.entries.is_empty()
+            && (self.entries.len() >= 2 || self.bytes() + candidate.accounted > CAPACITY)
+        {
+            self.entries.pop_front();
+        }
+        self.entries.push_back(candidate);
+        self.opens += 1;
+        Ok(())
+    }
+    fn opened(cached: &Cached, start: Instant, reused: bool) -> Value {
+        let source = &cached.source;
+        json!({"sourceSha256":source.sha,"bytes":source.bytes.len(),"nodes":source.index.len(),"coldIndexMs":start.elapsed().as_secs_f64()*1000.,
+            "bigBlindSourceChips":source.bb,"smallBlindSourceChips":source.node(0).paid[1],"stackSourceChips":source.stack,
+            "accountedBytes":cached.accounted,"blueprintV1Available":cached.blueprint.is_ok(),"unavailableReason":cached.blueprint.as_ref().err(),
+            "snapshot":"immutable-in-memory-by-source-sha","validatedPathOnOpen":true,"reusedSnapshot":reused})
+    }
     fn execute(&mut self, command: Command) -> Result<Value, String> {
         match command {
             Command::Open {
@@ -68,20 +90,30 @@ impl Cache {
                 if source_path.len() > 32768 {
                     return Err("source path too long".into());
                 }
-                // Reserve a worst-case index before reading; no unbounded cache growth.
+                // Reject oversized inputs before allocation. Keep resident entries
+                // intact while staging ONE candidate; 640MiB is the committed
+                // cache accounting cap, not a process/staging RSS limit.
                 let len = std::fs::metadata(&source_path)
                     .map_err(|e| e.to_string())?
                     .len() as usize;
                 if len > MAX_BYTES {
                     return Err("source exceeds512MiB".into());
                 }
-                while !self.entries.is_empty()
-                    && (self.entries.len() >= 2 || self.bytes() + len + 64 * 1024 * 1024 > CAPACITY)
-                {
-                    self.entries.pop_front();
-                }
                 let start = Instant::now();
                 let source = load(&source_path, Some(&expected_sha256))?;
+                // Even a same-SHA reopen must validate the requested file and
+                // structure first. Only then reuse the original immutable snapshot
+                // and refresh its recency; no second blueprint or eviction.
+                if self
+                    .entries
+                    .iter()
+                    .any(|cached| cached.source.sha == source.sha)
+                {
+                    let sha = source.sha.clone();
+                    drop(source);
+                    self.opens += 1;
+                    return Ok(Self::opened(self.entry(&sha)?, start, true));
+                }
                 let request = blueprint::ExportRequest {
                     expected_sha256: source.sha.clone(),
                     schema_sha256: blueprint::SCHEMA_SHA.into(),
@@ -100,22 +132,13 @@ impl Cache {
                     + compiled
                         .as_ref()
                         .map_or(0, |b| serde_json::to_vec(b).unwrap().len() * 8);
-                if accounted > CAPACITY {
-                    return Err("indexed snapshot exceeds640MiB accounting cap".into());
-                }
-                self.entries.retain(|c| c.source.sha != source.sha);
-                while self.bytes() + accounted > CAPACITY {
-                    self.entries.pop_front();
-                }
-                let response = json!({"sourceSha256":source.sha,"bytes":source.bytes.len(),"nodes":source.index.len(),"coldIndexMs":start.elapsed().as_secs_f64()*1000.,
-                    "bigBlindSourceChips":source.bb,"smallBlindSourceChips":source.node(0).paid[1],"stackSourceChips":source.stack,
-                    "accountedBytes":accounted,"blueprintV1Available":compiled.is_ok(),"unavailableReason":compiled.as_ref().err(),"snapshot":"immutable-in-memory-by-source-sha"});
-                self.entries.push_back(Cached {
+                let candidate = Cached {
                     source,
                     blueprint: compiled,
                     accounted,
-                });
-                self.opens += 1;
+                };
+                let response = Self::opened(&candidate, start, false);
+                self.commit(candidate)?;
                 Ok(response)
             }
             Command::Query {
@@ -189,6 +212,55 @@ pub(crate) fn serve() -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    struct Fixtures(std::path::PathBuf);
+    impl Fixtures {
+        fn new() -> Self {
+            let path = std::env::temp_dir().join(format!(
+                "riverline-cfr-index-{}-{}",
+                std::process::id(),
+                std::time::SystemTime::now()
+                    .duration_since(std::time::UNIX_EPOCH)
+                    .unwrap()
+                    .as_nanos()
+            ));
+            std::fs::create_dir(&path).unwrap();
+            Self(path)
+        }
+        fn source(&self, name: &str, tag: f32) -> (String, String) {
+            let mut bytes = super::super::tests::fixture();
+            bytes[FOOTER..FOOTER + 4].copy_from_slice(&tag.to_le_bytes());
+            let path = self.0.join(name);
+            std::fs::write(&path, &bytes).unwrap();
+            (path.to_str().unwrap().into(), blueprint::sha(&bytes))
+        }
+    }
+    impl Drop for Fixtures {
+        fn drop(&mut self) {
+            assert_eq!(self.0.parent(), Some(std::env::temp_dir().as_path()));
+            std::fs::remove_dir_all(&self.0).unwrap();
+        }
+    }
+    fn open(cache: &mut Cache, fixture: &(String, String)) -> Value {
+        cache
+            .execute(Command::Open {
+                source_path: fixture.0.clone(),
+                expected_sha256: fixture.1.clone(),
+            })
+            .unwrap()
+    }
+    fn signature(cache: &Cache) -> (Vec<String>, usize, usize) {
+        (
+            cache.entries.iter().map(|e| e.source.sha.clone()).collect(),
+            cache.opens,
+            cache.bytes(),
+        )
+    }
+    fn query(cache: &mut Cache, sha: &str) -> Result<Value, String> {
+        cache.execute(Command::Query {
+            source_sha256: sha.into(),
+            queries: vec![serde_json::from_value(json!({"path":[0]})).unwrap()],
+        })
+    }
     #[test]
     fn bounded_cache_errors_do_not_invent_sources_or_empty_ranges() {
         let mut c = Cache::default();
@@ -206,5 +278,96 @@ mod tests {
         assert!(
             serde_json::from_value::<Command>(json!({"operation":"stats","unexpected":0})).is_err()
         );
+    }
+    #[test]
+    fn failed_open_preserves_full_cache_and_lru_for_wrong_sha_corrupt_missing_and_oversized_files()
+    {
+        let files = Fixtures::new();
+        let a = files.source("a.cfr", 1.0);
+        let b = files.source("b.cfr", 2.0);
+        let corrupt = files.0.join("corrupt.cfr");
+        std::fs::write(&corrupt, b"corrupt").unwrap();
+        let large = files.0.join("oversized.cfr");
+        std::fs::File::create(&large)
+            .unwrap()
+            .set_len(MAX_BYTES as u64 + 1)
+            .unwrap();
+        let mut cache = Cache::default();
+        open(&mut cache, &a);
+        open(&mut cache, &b);
+        let cases = vec![
+            (a.0.clone(), "0".repeat(64)),
+            (b.0.clone(), a.1.clone()),
+            (corrupt.to_str().unwrap().into(), blueprint::sha(b"corrupt")),
+            (
+                files.0.join("missing.cfr").to_str().unwrap().into(),
+                a.1.clone(),
+            ),
+            (large.to_str().unwrap().into(), a.1.clone()),
+        ];
+        for (source_path, expected_sha256) in cases {
+            let before = signature(&cache);
+            assert!(cache
+                .execute(Command::Open {
+                    source_path,
+                    expected_sha256
+                })
+                .is_err());
+            assert_eq!(signature(&cache), before);
+            assert!(query(&mut cache, &a.1).unwrap()["queries"][0]["ok"]
+                .as_bool()
+                .unwrap());
+            assert!(query(&mut cache, &b.1).unwrap()["queries"][0]["ok"]
+                .as_bool()
+                .unwrap());
+            assert_eq!(signature(&cache), before);
+        }
+    }
+    #[test]
+    fn validated_duplicate_reuses_snapshot_and_only_successful_new_source_evicts_lru() {
+        let files = Fixtures::new();
+        let a = files.source("a.cfr", 1.0);
+        let b = files.source("b.cfr", 2.0);
+        let c = files.source("c.cfr", 3.0);
+        let mut cache = Cache::default();
+        open(&mut cache, &a);
+        open(&mut cache, &b);
+        let bytes = cache.bytes();
+        let duplicate = open(&mut cache, &a);
+        assert_eq!(duplicate["reusedSnapshot"], true);
+        assert_eq!(duplicate["validatedPathOnOpen"], true);
+        assert_eq!(cache.entries.len(), 2);
+        assert_eq!(cache.bytes(), bytes);
+        assert_eq!(signature(&cache).0, vec![b.1.clone(), a.1.clone()]);
+        open(&mut cache, &c);
+        assert_eq!(signature(&cache).0, vec![a.1.clone(), c.1.clone()]);
+        assert!(cache.bytes() <= CAPACITY);
+        assert!(query(&mut cache, &b.1).is_err());
+        assert!(query(&mut cache, &a.1).is_ok());
+        assert!(query(&mut cache, &c.1).is_ok());
+    }
+    #[test]
+    fn accounted_capacity_rejection_is_transactional_and_successful_commit_keeps_both_limits() {
+        let files = Fixtures::new();
+        let a = files.source("a.cfr", 1.0);
+        let b = files.source("b.cfr", 2.0);
+        let c = files.source("c.cfr", 3.0);
+        let mut cache = Cache::default();
+        open(&mut cache, &a);
+        open(&mut cache, &b);
+        let before = signature(&cache);
+        let candidate = || Cached {
+            source: load(&c.0, Some(&c.1)).unwrap(),
+            blueprint: Err("synthetic accounting test".into()),
+            accounted: CAPACITY + 1,
+        };
+        assert!(cache.commit(candidate()).is_err());
+        assert_eq!(signature(&cache), before);
+        let mut value = candidate();
+        value.accounted = CAPACITY;
+        cache.commit(value).unwrap();
+        assert_eq!(cache.entries.len(), 1);
+        assert_eq!(cache.bytes(), CAPACITY);
+        assert_eq!(signature(&cache).0, vec![c.1]);
     }
 }
