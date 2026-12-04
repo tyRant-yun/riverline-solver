@@ -1,6 +1,6 @@
 # Riverline Solver
 
-独立真实Solver仓库，复用固定 `postflop-solver` 引擎，负责协议、预检、计算、取消和原生有界查询。支持一般HU河牌、受限转牌128组合/方和翻牌16组合/方；详见[当前状态](docs/STATUS.md)。
+换环境先读[2026-12-04接续入口](docs/HANDOFF-2026-12-04.md)。独立真实Solver仓库，复用固定 `postflop-solver` 引擎，负责协议、预检、计算、取消和原生有界查询；main已汇总CFR蓝图/读器和独立utility工具。包括独立宽范围profile6/7，能力与边界详见[当前状态](docs/STATUS.md)，不代表任意多街多尺寸树已完成。
 
 总产品：[poker_coach](https://github.com/tyRant-yun/poker_coach)；策略：[riverline-bot](https://github.com/tyRant-yun/riverline-bot)。产品保留业务作业/权限/数据权威，通过固定提交消费组件快照。
 

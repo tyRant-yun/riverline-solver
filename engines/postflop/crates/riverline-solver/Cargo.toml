@@ -3,6 +3,7 @@ name = "riverline-solver"
 version = "0.1.0"
 edition = "2021"
 publish = false
+default-run = "riverline-solver"
 
 [dependencies]
 postflop-solver.workspace = true
