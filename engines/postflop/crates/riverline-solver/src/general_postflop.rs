@@ -237,8 +237,12 @@ pub fn build_general_postflop(input: &GeneralPostflopInput) -> Result<PostFlopGa
         },
         tree,
     )?;
-    if game.memory_usage().0 > input.limits.max_memory_bytes {
-        return Err("budget-exceeded: actual engine allocation".into());
+    let (uncompressed, compressed) = game.memory_usage();
+    if uncompressed > input.limits.max_memory_bytes {
+        return Err(format!(
+            "budget-exceeded: actual engine allocation: uncompressed={uncompressed} bytes, compressed-estimate={compressed} bytes (not enabled), budget={} bytes",
+            input.limits.max_memory_bytes
+        ));
     }
     Ok(game)
 }
