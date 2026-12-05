@@ -145,15 +145,19 @@ pub fn serve_model(directory: &Path, model: u8) -> Result<(), String> {
             seq += 1;
         }
     };
-    let result = if model == 8 {
+    let result = if model == 8 || model == 9 {
         let input: riverline_solver::general_postflop::GeneralPostflopInput =
             serde_json::from_slice(&bytes).map_err(|e| e.to_string())?;
-        riverline_solver::general_postflop::run_general_postflop(
-            input,
-            || cancelled.load(Ordering::SeqCst),
-            progress,
-        )
-        .and_then(|(g, r)| Ok((g, serde_json::to_value(r).map_err(|e| e.to_string())?)))
+        if input.schema_version != model as u32 {
+            return Err("unsupported-input: worker/input version mismatch".into());
+        }
+        let run = if model == 9 {
+            riverline_solver::general_postflop::run_compressed_postflop
+        } else {
+            riverline_solver::general_postflop::run_general_postflop
+        };
+        run(input, || cancelled.load(Ordering::SeqCst), progress)
+            .and_then(|(g, r)| Ok((g, serde_json::to_value(r).map_err(|e| e.to_string())?)))
     } else if model == 7 {
         let input: riverline_solver::wide_postflop::WidePostflopInput =
             serde_json::from_slice(&bytes).map_err(|e| e.to_string())?;
@@ -232,7 +236,9 @@ pub fn serve_model(directory: &Path, model: u8) -> Result<(), String> {
             if cancelled.load(Ordering::SeqCst) {
                 return emit("cancelled", Some(&identity), seq, serde_json::json!({}));
             }
-            let memo = if model == 8 {
+            let memo = if model == 9 {
+                format!("riverline-compressed-postflop/9:{}", identity.spec_hash)
+            } else if model == 8 {
                 format!("riverline-general-postflop/8:{}", identity.spec_hash)
             } else if model == 7 {
                 format!("riverline-wide-postflop/7:{}", identity.spec_hash)

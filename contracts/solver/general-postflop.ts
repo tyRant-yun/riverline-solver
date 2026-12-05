@@ -49,3 +49,32 @@ export type GeneralPostflopPageQuery = z.infer<
   typeof generalPostflopPageQuerySchema
 >;
 export type GeneralPostflopPage = z.infer<typeof generalPostflopPageSchema>;
+
+// Separate compressed storage identity and resource envelope; schema8 is unchanged.
+export const compressedPostflopInputSchema = generalPostflopInputSchema
+  .extend({
+    schemaVersion: z.literal(9),
+    limits: generalPostflopInputSchema.shape.limits
+      .extend({
+        maxMemoryBytes: z.number().int().min(1).max(4_294_967_296),
+      })
+      .strict(),
+  })
+  .strict();
+export type CompressedPostflopInput = z.infer<
+  typeof compressedPostflopInputSchema
+>;
+export const compressedPostflopProfileSchema = generalPostflopProfileSchema
+  .extend({
+    kind: z.literal("hu-compressed-postflop/9"),
+  })
+  .strict();
+export const compressedPostflopPageQuerySchema = generalPostflopPageQuerySchema
+  .extend({
+    schemaVersion: z.literal(9),
+    maxMemoryBytes: z.number().int().min(1).max(4_294_967_296),
+  })
+  .strict();
+export const compressedPostflopPageSchema = generalPostflopPageSchema
+  .extend({ schemaVersion: z.literal(9) })
+  .strict();

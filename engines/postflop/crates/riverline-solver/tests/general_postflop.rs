@@ -1,5 +1,6 @@
 use riverline_solver::general_postflop::{
-    build_general_postflop, run_general_postflop, GeneralPostflopInput,
+    build_compressed_postflop, build_general_postflop, run_compressed_postflop,
+    run_general_postflop, GeneralPostflopInput,
 };
 use riverline_solver::turn::{query_turn, Step};
 
@@ -160,6 +161,11 @@ fn iteration_limit_does_not_become_a_quality_success() {
 
 #[test]
 fn worker_cli_and_native_page_bind_schema8_identity_and_independent_values() {
+    worker_roundtrip(8);
+    worker_roundtrip(9);
+}
+
+fn worker_roundtrip(version: u32) {
     use riverline_solver::turn_page::{read_page, PageQuery};
     use sha2::{Digest, Sha256};
     use std::io::{Read, Write};
@@ -171,12 +177,18 @@ fn worker_cli_and_native_page_bind_schema8_identity_and_independent_values() {
     let directory =
         std::env::temp_dir().join(format!("riverline-general8-{}-{nonce}", std::process::id()));
     std::fs::create_dir(&directory).unwrap();
-    let data = serde_json::to_vec(&input()).unwrap();
+    let mut i = input();
+    i.schema_version = version;
+    let data = serde_json::to_vec(&i).unwrap();
     let input_hash = format!("{:x}", Sha256::digest(&data));
     let source = directory.join("input.json");
     std::fs::write(&source, &data).unwrap();
     let preflight = Command::new(env!("CARGO_BIN_EXE_riverline-solver"))
-        .arg("preflight-general-postflop-page")
+        .arg(if version == 9 {
+            "preflight-compressed-postflop-page"
+        } else {
+            "preflight-general-postflop-page"
+        })
         .arg(&source)
         .output()
         .unwrap();
@@ -193,7 +205,11 @@ fn worker_cli_and_native_page_bind_schema8_identity_and_independent_values() {
     assert!(!legacy.status.success());
     let identity = serde_json::json!({"requestId":"general8","jobId":"general8","attempt":1,"specHash":input_hash});
     let mut child = Command::new(env!("CARGO_BIN_EXE_riverline-solver"))
-        .arg("worker-general-postflop-page")
+        .arg(if version == 9 {
+            "worker-compressed-postflop-page"
+        } else {
+            "worker-general-postflop-page"
+        })
         .arg(&directory)
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
@@ -243,11 +259,18 @@ fn worker_cli_and_native_page_bind_schema8_identity_and_independent_values() {
         summary["input"],
         serde_json::from_slice::<serde_json::Value>(&data).unwrap()
     );
-    assert_eq!(summary["targetModel"], "hu-general-postflop/8");
+    assert_eq!(
+        summary["targetModel"],
+        if version == 9 {
+            "hu-compressed-postflop/9"
+        } else {
+            "hu-general-postflop/8"
+        }
+    );
     let native = directory.join("solution.bin");
     let native_hash = format!("{:x}", Sha256::digest(std::fs::read(&native).unwrap()));
     let mut request = PageQuery {
-        schema_version: 8,
+        schema_version: version,
         native_sha256: native_hash,
         input_sha256: input_hash,
         path: vec![],
@@ -256,7 +279,7 @@ fn worker_cli_and_native_page_bind_schema8_identity_and_independent_values() {
         indices: vec![0, 1],
     };
     let root = read_page(&native, &request).unwrap();
-    assert_eq!(root["schemaVersion"], 8);
+    assert_eq!(root["schemaVersion"], version);
     assert_eq!(
         root["node"]["actions"],
         serde_json::json!(["Check", "Bet(100)"])
@@ -278,7 +301,7 @@ fn worker_cli_and_native_page_bind_schema8_identity_and_independent_values() {
     assert!((value - 1600.0 / 9.0).abs() < 0.05);
     request.schema_version = 7;
     assert!(read_page(&native, &request).is_err());
-    request.schema_version = 8;
+    request.schema_version = version;
     request.input_sha256 = "0".repeat(64);
     assert!(read_page(&native, &request).is_err());
     drop(stdin);
@@ -286,4 +309,101 @@ fn worker_cli_and_native_page_bind_schema8_identity_and_independent_values() {
         std::fs::remove_file(directory.join(file)).unwrap();
     }
     std::fs::remove_dir(directory).unwrap();
+}
+
+#[test]
+fn compressed_river_preserves_closed_form_mix_ev_and_legacy_domain() {
+    let mut i = input();
+    i.schema_version = 9;
+    i.limits.max_memory_bytes = 4 * 1024 * 1024 * 1024;
+    assert!(build_general_postflop(&i).is_err());
+    let g = build_compressed_postflop(&i).unwrap();
+    let expected_memory = g.memory_usage().1;
+    assert!(expected_memory < g.memory_usage().0);
+    let (mut game, report) = run_compressed_postflop(i.clone(), || false, |_, _| {}).unwrap();
+    assert_eq!(game.is_memory_allocated(), Some(true));
+    assert_eq!(report.memory_bytes, expected_memory);
+    assert_eq!(report.stop_reason, "quality-target");
+    assert_eq!(
+        report.target_model.as_deref(),
+        Some("hu-compressed-postflop/9")
+    );
+    let root = query_turn(&mut game, &[]).unwrap();
+    let nuts = hand_index(&root.private_cards[0], "Ac", "Ad");
+    let bluff = hand_index(&root.private_cards[0], "Qc", "Qd");
+    let width = root.private_cards[0].len();
+    assert!((root.strategy[width + nuts] - 1.0).abs() < 0.002);
+    assert!((root.strategy[width + bluff] - 2.0 / 3.0).abs() < 0.002);
+    let facing = query_turn(&mut game, &[Step::Action { index: 1 }]).unwrap();
+    assert!((facing.strategy[1] - 2.0 / 3.0).abs() < 0.002);
+    assert!((report.centered_root_ev[0] - (1600.0 / 9.0 - 100.0)).abs() < 0.05);
+    assert!((report.centered_root_ev[0] + report.centered_root_ev[1]).abs() < 0.001);
+    i.schema_version = 8;
+    assert!(build_compressed_postflop(&i).is_err());
+    assert!(
+        build_general_postflop(&i).is_err(),
+        "old schema8 still rejects a 4GiB budget"
+    );
+    i.schema_version = 9;
+    i.limits.max_memory_bytes += 1;
+    assert!(build_compressed_postflop(&i).is_err());
+    i.limits.max_memory_bytes -= 1;
+    assert!(run_compressed_postflop(i.clone(), || true, |_, _| {}).is_err());
+    i.limits.max_iterations = 1;
+    i.limits.target_exploitability = 1e-8;
+    let (_, limited) = run_compressed_postflop(i, || false, |_, _| {}).unwrap();
+    assert_eq!(limited.stop_reason, "iteration-limit");
+}
+
+#[test]
+fn compressed_turn_preserves_independent_runout_value_and_future_actions() {
+    let mut i = input();
+    i.schema_version = 9;
+    i.board.pop();
+    i.ranges[0].remove("QcQd");
+    i.street_menus.river[0].bet = "50%,100%".into();
+    i.street_menus.river[0].raise = "200c1r".into();
+    i.street_menus.river[1].bet = "25%,75%".into();
+    i.street_menus.river[1].raise = "200c1r".into();
+    let (mut game, report) = run_compressed_postflop(i, || false, |_, _| {}).unwrap();
+    assert_eq!(report.stop_reason, "quality-target");
+    assert!((report.centered_root_ev[0] - (200.0 * 42.0 / 44.0 - 100.0)).abs() < 0.05);
+    let path = vec![
+        Step::Action { index: 0 },
+        Step::Action { index: 0 },
+        Step::Deal { card: "4c".into() },
+    ];
+    let node = query_turn(&mut game, &path).unwrap();
+    assert_eq!(node.actions, ["Check", "Bet(100)", "Bet(200)"]);
+}
+
+#[test]
+fn compressed_flop_preserves_known_nuts_across_both_chance_streets() {
+    let mut i = input();
+    i.schema_version = 9;
+    i.board = ["As", "Ks", "Qs"].map(String::from).to_vec();
+    i.ranges = [[("JsTs".into(), 1.0)].into(), [("7c7d".into(), 1.0)].into()];
+    let (mut game, report) = run_compressed_postflop(i, || false, |_, _| {}).unwrap();
+    assert_eq!(report.stop_reason, "quality-target");
+    assert!((report.centered_root_ev[0] - 100.0).abs() < 0.05);
+    let path = vec![
+        Step::Action { index: 0 },
+        Step::Action { index: 0 },
+        Step::Deal { card: "4c".into() },
+        Step::Action { index: 0 },
+        Step::Action { index: 0 },
+    ];
+    let river = query_turn(&mut game, &path).unwrap();
+    assert_eq!(river.kind, "chance");
+    assert_eq!(river.chance_cards.len(), 44);
+    assert!(
+        (river
+            .chance_cards
+            .iter()
+            .map(|c| c.probability.unwrap())
+            .sum::<f64>()
+            - 1.0)
+            .abs()
+            < 1e-8
+    );
 }

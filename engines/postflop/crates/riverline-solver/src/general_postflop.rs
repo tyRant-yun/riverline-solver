@@ -4,6 +4,8 @@ use crate::*;
 
 pub const TARGET_MODEL: &str = "hu-general-postflop/8";
 pub const VALUE_MODEL: &str = "exact-postflop-runouts-all-street-menus/8";
+pub const COMPRESSED_TARGET_MODEL: &str = "hu-compressed-postflop/9";
+pub const COMPRESSED_VALUE_MODEL: &str = "exact-postflop-runouts-all-street-menus-u16/9";
 pub const MAX_ACTIONS: usize = 16;
 const MAX_SKELETON: u64 = 65_536;
 
@@ -181,7 +183,24 @@ fn skeleton(tree: &mut ActionTree, input: &GeneralPostflopInput) -> Result<(), S
 }
 
 pub fn build_general_postflop(input: &GeneralPostflopInput) -> Result<PostFlopGame, String> {
-    if input.schema_version != 8
+    build_general_storage(input, false)
+}
+
+pub fn build_compressed_postflop(input: &GeneralPostflopInput) -> Result<PostFlopGame, String> {
+    build_general_storage(input, true)
+}
+
+fn build_general_storage(
+    input: &GeneralPostflopInput,
+    compressed: bool,
+) -> Result<PostFlopGame, String> {
+    let version = if compressed { 9 } else { 8 };
+    let maximum_bytes = if compressed {
+        4 * 1024 * 1024 * 1024
+    } else {
+        2 * 1024 * 1024 * 1024
+    };
+    if input.schema_version != version
         || !(3..=5).contains(&input.board.len())
         || input.case_id.is_empty()
         || input.case_id.len() > 200
@@ -191,11 +210,13 @@ pub fn build_general_postflop(input: &GeneralPostflopInput) -> Result<PostFlopGa
         || input.stack <= 0
         || input.stack > 1_000_000
         || input.limits.max_memory_bytes == 0
-        || input.limits.max_memory_bytes > 2 * 1024 * 1024 * 1024
+        || input.limits.max_memory_bytes > maximum_bytes
         || input.limits.max_seconds == 0
         || input.limits.max_seconds > 600
     {
-        return Err("unsupported-input: general postflop/8 model or budget".into());
+        return Err(format!(
+            "unsupported-input: general postflop/{version} model or budget"
+        ));
     }
     let parse = |m: &[StreetMenu; 2]| -> Result<[BetSizeOptions; 2], String> {
         Ok([menu(&m[0])?, menu(&m[1])?])
@@ -223,7 +244,7 @@ pub fn build_general_postflop(input: &GeneralPostflopInput) -> Result<PostFlopGa
         ..Default::default()
     })?;
     skeleton(&mut tree, input)?;
-    let game = build_with_tree(
+    let game = build_with_tree_limit(
         &RiverInput {
             schema_version: 1,
             case_id: input.case_id.clone(),
@@ -236,11 +257,17 @@ pub fn build_general_postflop(input: &GeneralPostflopInput) -> Result<PostFlopGa
             locks: vec![],
         },
         tree,
+        maximum_bytes,
     )?;
-    let (uncompressed, compressed) = game.memory_usage();
-    if uncompressed > input.limits.max_memory_bytes {
+    let (uncompressed, compressed_bytes) = game.memory_usage();
+    let selected = if compressed {
+        compressed_bytes
+    } else {
+        uncompressed
+    };
+    if selected > input.limits.max_memory_bytes {
         return Err(format!(
-            "budget-exceeded: actual engine allocation: uncompressed={uncompressed} bytes, compressed-estimate={compressed} bytes (not enabled), budget={} bytes",
+            "budget-exceeded: actual engine allocation: uncompressed={uncompressed} bytes, compressed-estimate={compressed_bytes} bytes, compression-enabled={compressed}, budget={} bytes",
             input.limits.max_memory_bytes
         ));
     }
@@ -252,11 +279,50 @@ pub fn run_general_postflop(
     cancelled: impl Fn() -> bool,
     progress: impl FnMut(u32, f32),
 ) -> Result<(PostFlopGame, Report<GeneralPostflopInput>), String> {
+    run_general_storage(input, false, cancelled, progress)
+}
+
+pub fn run_compressed_postflop(
+    input: GeneralPostflopInput,
+    cancelled: impl Fn() -> bool,
+    progress: impl FnMut(u32, f32),
+) -> Result<(PostFlopGame, Report<GeneralPostflopInput>), String> {
+    run_general_storage(input, true, cancelled, progress)
+}
+
+fn run_general_storage(
+    input: GeneralPostflopInput,
+    compressed: bool,
+    cancelled: impl Fn() -> bool,
+    progress: impl FnMut(u32, f32),
+) -> Result<(PostFlopGame, Report<GeneralPostflopInput>), String> {
     let start = Instant::now();
-    let game = build_general_postflop(&input)?;
+    let game = build_general_storage(&input, compressed)?;
     let limits = input.limits.clone();
-    let (game, mut report) = run_prepared(input, game, limits, &[], start, cancelled, progress)?;
-    report.value_model = Some(VALUE_MODEL.into());
-    report.target_model = Some(TARGET_MODEL.into());
+    let (game, mut report) = run_prepared_storage(
+        input,
+        game,
+        limits,
+        &[],
+        (start, compressed),
+        cancelled,
+        progress,
+    )?;
+    report.value_model = Some(
+        if compressed {
+            COMPRESSED_VALUE_MODEL
+        } else {
+            VALUE_MODEL
+        }
+        .into(),
+    );
+    report.target_model = Some(
+        if compressed {
+            COMPRESSED_TARGET_MODEL
+        } else {
+            TARGET_MODEL
+        }
+        .into(),
+    );
     Ok((game, report))
 }

@@ -19,6 +19,20 @@ fn read_bounded(path: &str, limit: usize) -> Result<Vec<u8>, String> {
 
 fn execute() -> Result<(), String> {
     let args: Vec<String> = env::args().collect();
+    if args.len() == 3 && args[1] == "worker-compressed-postflop-page" {
+        return worker::serve_model(std::path::Path::new(&args[2]), 9);
+    }
+    if args.len() == 3 && args[1] == "preflight-compressed-postflop-page" {
+        let input: riverline_solver::general_postflop::GeneralPostflopInput =
+            serde_json::from_slice(&read_bounded(&args[2], 1024 * 1024)?)
+                .map_err(|e| e.to_string())?;
+        let game = riverline_solver::general_postflop::build_compressed_postflop(&input)?;
+        println!(
+            "{}",
+            serde_json::json!({"ok":true,"schemaVersion":9,"storage":"upstream-u16","estimatedBytes":game.memory_usage().1,"uncompressedBytes":game.memory_usage().0})
+        );
+        return Ok(());
+    }
     if args.len() == 3 && args[1] == "worker-general-postflop-page" {
         return worker::serve_model(std::path::Path::new(&args[2]), 8);
     }
@@ -33,17 +47,33 @@ fn execute() -> Result<(), String> {
         );
         return Ok(());
     }
-    if args.len() == 4 && args[1] == "measure-general-postflop" {
+    if args.len() == 4
+        && ["measure-general-postflop", "measure-compressed-postflop"].contains(&args[1].as_str())
+    {
         use sha2::{Digest, Sha256};
         let bytes = read_bounded(&args[2], 1024 * 1024)?;
         let input: riverline_solver::general_postflop::GeneralPostflopInput =
             serde_json::from_slice(&bytes).map_err(|e| e.to_string())?;
-        let (mut game, report) =
-            riverline_solver::general_postflop::run_general_postflop(input, || false, |_, _| {})?;
+        let compressed = args[1] == "measure-compressed-postflop";
+        let version = if compressed { 9 } else { 8 };
+        let run = if compressed {
+            riverline_solver::general_postflop::run_compressed_postflop
+        } else {
+            riverline_solver::general_postflop::run_general_postflop
+        };
+        let (mut game, report) = run(
+            input,
+            || false,
+            |n, x| eprintln!("iterations={n}, exploitability={x}"),
+        )?;
         let root = riverline_solver::turn::query_turn(&mut game, &[])?;
         postflop_solver::save_data_to_file(
             &game,
-            &format!("riverline-general-postflop/8:{:x}", Sha256::digest(&bytes)),
+            &format!(
+                "riverline-{}-postflop/{version}:{:x}",
+                if compressed { "compressed" } else { "general" },
+                Sha256::digest(&bytes)
+            ),
             format!("{}.native.bin", &args[3]),
             None,
         )?;
@@ -227,10 +257,18 @@ fn execute() -> Result<(), String> {
         return Ok(());
     }
     if args.len() == 5
-        && ["query-turn-page", "query-general-postflop-page"].contains(&args[1].as_str())
+        && [
+            "query-turn-page",
+            "query-general-postflop-page",
+            "query-compressed-postflop-page",
+        ]
+        .contains(&args[1].as_str())
     {
         let request: riverline_solver::turn_page::PageQuery =
             serde_json::from_slice(&read_bounded(&args[3], 16384)?).map_err(|e| e.to_string())?;
+        if args[1] == "query-compressed-postflop-page" && request.schema_version != 9 {
+            return Err("unsupported-input: compressed page version".into());
+        }
         if args[1] == "query-general-postflop-page" && request.schema_version != 8 {
             return Err("unsupported-input: general page requires schema8".into());
         }

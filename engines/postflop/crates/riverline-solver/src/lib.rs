@@ -122,6 +122,14 @@ pub(crate) fn build_with_tree(
     input: &RiverInput,
     tree: ActionTree,
 ) -> Result<PostFlopGame, String> {
+    build_with_tree_limit(input, tree, 2 * 1024 * 1024 * 1024)
+}
+
+pub(crate) fn build_with_tree_limit(
+    input: &RiverInput,
+    tree: ActionTree,
+    maximum_bytes: u64,
+) -> Result<PostFlopGame, String> {
     if input.pot <= 0 || input.stack <= 0 || input.pot > 1_000_000 || input.stack > 1_000_000 {
         return Err("unsupported-input: pot/stack outside 1..1000000 centibb".into());
     }
@@ -129,7 +137,7 @@ pub(crate) fn build_with_tree(
         || input.limits.max_iterations > 100_000
         || input.limits.max_seconds == 0
         || input.limits.max_seconds > 600
-        || input.limits.max_memory_bytes > 2 * 1024 * 1024 * 1024
+        || input.limits.max_memory_bytes > maximum_bytes
         || input.limits.max_memory_bytes == 0
         || !input.limits.target_exploitability.is_finite()
         || input.limits.target_exploitability < 0.0
@@ -321,18 +329,46 @@ pub fn run(
 
 pub(crate) fn run_prepared<T>(
     input: T,
-    mut game: PostFlopGame,
+    game: PostFlopGame,
     limits: Limits,
     locks: &[StrategyLock],
     start: Instant,
     cancelled: impl Fn() -> bool,
+    progress: impl FnMut(u32, f32),
+) -> Result<(PostFlopGame, Report<T>), String> {
+    run_prepared_storage(
+        input,
+        game,
+        limits,
+        locks,
+        (start, false),
+        cancelled,
+        progress,
+    )
+}
+
+pub(crate) fn run_prepared_storage<T>(
+    input: T,
+    mut game: PostFlopGame,
+    limits: Limits,
+    locks: &[StrategyLock],
+    execution: (Instant, bool),
+    cancelled: impl Fn() -> bool,
     mut progress: impl FnMut(u32, f32),
 ) -> Result<(PostFlopGame, Report<T>), String> {
-    let memory_bytes = game.memory_usage().0;
+    let (start, compressed) = execution;
+    let memory_bytes = if compressed {
+        game.memory_usage().1
+    } else {
+        game.memory_usage().0
+    };
     if memory_bytes > limits.max_memory_bytes {
         return Err("budget-exceeded: estimated allocation".into());
     }
-    game.allocate_memory(false);
+    if cancelled() {
+        return Err("cancelled".into());
+    }
+    game.allocate_memory(compressed);
     lock(&mut game, locks)?;
     let mut exploitability = compute_exploitability(&game);
     let mut iterations = 0;
