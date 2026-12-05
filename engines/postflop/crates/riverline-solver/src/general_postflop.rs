@@ -123,7 +123,8 @@ fn construction_bound(
             }
         }
         max_depth += raises_bound + 3;
-        if max_depth > 22 {
+        // The transport admits 16 typed steps including future public deals.
+        if max_depth > 16 - (5 - input.board.len()) as u64 {
             return Err("budget-exceeded: conservative action-depth bound".into());
         }
         let branches = street
@@ -156,7 +157,7 @@ fn skeleton(tree: &mut ActionTree, input: &GeneralPostflopInput) -> Result<(), S
             continue;
         }
         let actions = tree.available_actions().to_vec(); // upstream skips the single abstract chance edge
-        if actions.len() > MAX_ACTIONS || path.len() > 22 {
+        if actions.len() > MAX_ACTIONS || path.len() > 16 - (5 - input.board.len()) {
             return Err("unsupported-input: more than 16 actions or excessive path depth".into());
         }
         for action in actions {
