@@ -72,7 +72,9 @@ pub fn load_turn(
     let mut reader = BufReader::with_capacity(65536, file);
     let (game, memo): (PostFlopGame, String) =
         load_data_from_std_read(&mut reader, Some(request.max_memory_bytes))?;
-    let expected_memo = if version == 7 {
+    let expected_memo = if version == 8 {
+        format!("riverline-general-postflop/8:{}", request.input_sha256)
+    } else if version == 7 {
         format!("riverline-wide-postflop/7:{}", request.input_sha256)
     } else {
         format!("riverline-turn/{version}:{}", request.input_sha256)
@@ -91,6 +93,15 @@ pub fn load_turn(
                 && [0, 1].iter().any(|&p| game.private_cards(p).len() > 1128)))
     {
         return Err("artifact-error: invalid wide postflop root".into());
+    }
+    if version == 8
+        && (!(3..=5).contains(&game.current_board().len())
+            || [0, 1].iter().any(|&p| {
+                game.private_cards(p).len()
+                    > (52 - game.current_board().len()) * (51 - game.current_board().len()) / 2
+            }))
+    {
+        return Err("artifact-error: invalid general postflop root".into());
     }
     Ok(game)
 }

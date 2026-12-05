@@ -7,6 +7,7 @@ const root = fileURLToPath(new URL("..", import.meta.url));
 const commands = {
   build: ["build", "--release", "--locked"],
   test: ["test", "--workspace", "--locked"],
+  "test-general-postflop": ["test", "--locked", "--test", "general_postflop"],
   "test-cfr-index": [
     "test",
     "--bin",

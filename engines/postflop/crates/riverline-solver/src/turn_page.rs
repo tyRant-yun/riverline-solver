@@ -54,7 +54,7 @@ pub fn read_page(path: &Path, request: &PageQuery) -> Result<serde_json::Value, 
         max_memory_bytes: request.max_memory_bytes,
     };
     let version = request.schema_version;
-    if ![4, 5, 6, 7].contains(&version) {
+    if ![4, 5, 6, 7, 8].contains(&version) {
         return Err("unsupported-input: page version".into());
     }
     let mut game = load_turn(
@@ -62,6 +62,7 @@ pub fn read_page(path: &Path, request: &PageQuery) -> Result<serde_json::Value, 
         &r,
         version,
         match version {
+            8 => 1176,
             6 | 7 => 1176,
             5 => 16,
             _ => 128,
@@ -70,6 +71,9 @@ pub fn read_page(path: &Path, request: &PageQuery) -> Result<serde_json::Value, 
     let node = query_turn(&mut game, &request.path)?;
     if version == 7 && node.actions.len() > crate::wide_postflop::MAX_ACTIONS {
         return Err("artifact-error: wide postflop decision exceeds action bound".into());
+    }
+    if version == 8 && node.actions.len() > crate::general_postflop::MAX_ACTIONS {
+        return Err("artifact-error: general postflop action bound".into());
     }
     let p = request.player;
     let count = node.private_cards[p].len();
