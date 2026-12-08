@@ -12,4 +12,6 @@
 
 固定Rust1.85.1，关闭默认features，仅开启bincode；不启用rayon、custom-alloc、zstd。保持单线程/不压缩。上游源码/编译缓存不入库；构建脚本的显式网络开关只影响子进程，不修改全局代理/Git配置。
 
+2026-12-09隔离性能实验：默认features仍为空，新增显式`experimental-parallel`才启用固定上游rayon（lock中1.12.0，MIT OR Apache-2.0）；`experimental-allocator`仅让`performance-probe`使用mimalloc0.1.48/libmimalloc-sys0.1.49（MIT）。新依赖均由本仓Cargo.lock固定，Rust1.85.1实际编译通过。不是升级产品固定源，也不改变默认worker/旧profile含义。CUDA实验直接使用本机驱动API和本仓PTX，不分发驱动、CUDA toolkit或第三方GPU核。具体证据见[性能实验](../../docs/PERFORMANCE-100X.md)。
+
 依赖许可与原文保留，进程隔离不改变依赖许可。本文不重新指定原创代码许可证或宣称可闭源发布。此前受限单下注阶段的采用记录见Solver仓库历史归档；本轮只更新文档能力描述，不改变依赖、算法或许可原文。

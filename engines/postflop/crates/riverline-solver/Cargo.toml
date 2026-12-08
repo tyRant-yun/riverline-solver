@@ -5,6 +5,12 @@ edition = "2021"
 publish = false
 default-run = "riverline-solver"
 
+[features]
+default = []
+# Isolated experimental backend; the release baseline stays single threaded.
+experimental-parallel = ["postflop-solver/rayon"]
+experimental-allocator = ["dep:mimalloc"]
+
 [dependencies]
 postflop-solver.workspace = true
 bincode.workspace = true
@@ -12,3 +18,4 @@ bincode_derive.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 sha2.workspace = true
+mimalloc = { version = "=0.1.48", optional = true, default-features = false }
