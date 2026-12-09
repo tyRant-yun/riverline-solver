@@ -83,6 +83,8 @@ pub fn serve(directory: &Path, explicit: bool) -> Result<(), String> {
     serve_model(directory, if explicit { 2 } else { 1 })
 }
 pub fn serve_model(directory: &Path, model: u8) -> Result<(), String> {
+    let worker_started = std::time::Instant::now();
+    let execution = crate::execution::current()?;
     let explicit = model == 2;
     let directory = directory.canonicalize().map_err(|e| e.to_string())?;
     let input_path = directory.join("input.json");
@@ -101,7 +103,7 @@ pub fn serve_model(directory: &Path, model: u8) -> Result<(), String> {
         "hello",
         None,
         0,
-        serde_json::json!({"engineCommit":ENGINE_COMMIT,"algorithmId":"upstream-dcfr-gamma3-v1","features":["bincode"],"resume":false}),
+        serde_json::json!({"engineCommit":ENGINE_COMMIT,"algorithmId":"upstream-dcfr-gamma3-v1","features":["bincode"],"resume":false,"execution":execution}),
     )?;
     let stdin = io::stdin();
     let first = read_command(&mut stdin.lock())?.ok_or("protocol-error: missing start")?;
@@ -249,19 +251,28 @@ pub fn serve_model(directory: &Path, model: u8) -> Result<(), String> {
             } else {
                 "riverline-engine/1".into()
             };
+            let phase = std::time::Instant::now();
             postflop_solver::save_data_to_file(&game, &memo, &native_path, None)?;
+            let save_ms = phase.elapsed().as_secs_f64() * 1000.;
             drop(game);
+            let phase = std::time::Instant::now();
             let (mut loaded, _): (postflop_solver::PostFlopGame, String) =
-                postflop_solver::load_data_from_file(&native_path, Some(2 * 1024 * 1024 * 1024))?;
+                postflop_solver::load_data_from_file(
+                    &native_path,
+                    Some(if model == 9 { 4 } else { 2 } * 1024 * 1024 * 1024),
+                )?;
+            let reload_ms = phase.elapsed().as_secs_f64() * 1000.;
             // This supported model has exactly six nodes. Keep each projection separate;
             // a general/multistreet tree must use a separate on-demand native reader.
             let paths = [vec![], vec![0], vec![0, 0], vec![1], vec![1, 0], vec![1, 1]];
             let mut pages = vec![];
+            let phase = std::time::Instant::now();
             if model >= 3 {
                 riverline_solver::turn::query_turn(&mut loaded, &[])?;
             } else {
                 query(&mut loaded, &[])?;
             }
+            let query_ms = phase.elapsed().as_secs_f64() * 1000.;
             for (index, path) in paths.iter().enumerate().filter(|_| model == 1) {
                 let node = query(&mut loaded, path)?;
                 let filename = format!("node-{index}.json");
@@ -274,6 +285,8 @@ pub fn serve_model(directory: &Path, model: u8) -> Result<(), String> {
                 pages.push(serde_json::json!({"path":path,"file":filename,"hash":format!("{:x}",Sha256::digest(&bytes)),"bytes":bytes.len()}));
             }
             let mut summary = report;
+            summary["execution"] = serde_json::to_value(execution).map_err(|e| e.to_string())?;
+            summary["executionTimingsMs"] = serde_json::json!({"save":save_ms,"coldReload":reload_ms,"firstNodeQuery":query_ms,"beforeSummary":worker_started.elapsed().as_secs_f64()*1000.});
             if model >= 3 {
                 summary["input"] = serde_json::from_slice(&bytes).map_err(|e| e.to_string())?;
             }

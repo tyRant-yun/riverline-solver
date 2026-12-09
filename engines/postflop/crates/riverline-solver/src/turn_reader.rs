@@ -49,7 +49,9 @@ pub fn load_turn(
     let meta = fs::symlink_metadata(path).map_err(|e| e.to_string())?;
     if !meta.file_type().is_file()
         || meta.len()
-            > if version >= 6 {
+            > if version == 9 {
+                4 * 1024 * 1024 * 1024
+            } else if version >= 6 {
                 2 * 1024 * 1024 * 1024
             } else {
                 64 * 1024 * 1024

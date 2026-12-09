@@ -3,6 +3,7 @@ use riverline_solver::{collect, run, RiverInput};
 use std::io::Read;
 use std::{env, fs, process};
 mod cfr_source;
+mod execution;
 mod worker;
 
 fn read_bounded(path: &str, limit: usize) -> Result<Vec<u8>, String> {
@@ -18,6 +19,7 @@ fn read_bounded(path: &str, limit: usize) -> Result<Vec<u8>, String> {
 }
 
 fn execute() -> Result<(), String> {
+    execution::initialize()?;
     let args: Vec<String> = env::args().collect();
     if args.len() == 3 && args[1] == "worker-compressed-postflop-page" {
         return worker::serve_model(std::path::Path::new(&args[2]), 9);

@@ -295,6 +295,7 @@ dependencies = [
  "bincode_derive",
  "mimalloc",
  "postflop-solver",
+ "rayon",
  "serde",
  "serde_json",
  "sha2",

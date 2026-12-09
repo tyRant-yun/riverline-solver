@@ -5,6 +5,9 @@ import path from "node:path";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const commands = {
+  "build-parallel": ["build", "--release", "--locked", "--features", "parallel", "--bin", "riverline-solver"],
+  "parallel-worker-test": ["test", "--locked", "--features", "parallel", "--test", "general_postflop"],
+  "parallel-worker-clippy": ["clippy", "--locked", "--features", "parallel", "--bin", "riverline-solver", "--", "-D", "warnings"],
   "performance-build": ["build", "--release", "--locked", "--bin", "performance-probe"],
   "performance-parallel-build": ["build", "--release", "--locked", "--features", "experimental-parallel", "--bin", "performance-probe"],
   "performance-fast-build": ["build", "--release", "--locked", "--features", "experimental-parallel,experimental-allocator", "--bin", "performance-probe"],

@@ -8,7 +8,8 @@ default-run = "riverline-solver"
 [features]
 default = []
 # Isolated experimental backend; the release baseline stays single threaded.
-experimental-parallel = ["postflop-solver/rayon"]
+parallel = ["postflop-solver/rayon", "dep:rayon"]
+experimental-parallel = ["parallel"]
 experimental-allocator = ["dep:mimalloc"]
 
 [dependencies]
@@ -19,3 +20,4 @@ serde.workspace = true
 serde_json.workspace = true
 sha2.workspace = true
 mimalloc = { version = "=0.1.48", optional = true, default-features = false }
+rayon = { version = "=1.12.0", optional = true }
