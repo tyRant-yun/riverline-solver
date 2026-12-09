@@ -5,6 +5,8 @@ import path from "node:path";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const commands = {
+  "gpu-ranks-build": ["build", "--release", "--locked", "--bin", "gpu-ranks"],
+  "gpu-verify-build": ["build", "--release", "--locked", "--bin", "gpu-verify"],
   "build-parallel": ["build", "--release", "--locked", "--features", "parallel", "--bin", "riverline-solver"],
   "parallel-worker-test": ["test", "--locked", "--features", "parallel", "--test", "general_postflop"],
   "parallel-worker-clippy": ["clippy", "--locked", "--features", "parallel", "--bin", "riverline-solver", "--", "-D", "warnings"],

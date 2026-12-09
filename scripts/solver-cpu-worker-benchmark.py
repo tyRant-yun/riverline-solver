@@ -53,7 +53,7 @@ def run(mode,case,tag,cancel=False):
     out=DIR/f'{case}.{mode}.{tag}'
     if out.exists():raise RuntimeError('refusing overwrite; use a new tag')
     out.mkdir();(out/'input.json').write_bytes(input_bytes)
-    version=value['schemaVersion'];command={6:'worker-flop-wide-page',9:'worker-compressed-postflop-page'}[version]
+    version=value['schemaVersion'];command={6:'worker-flop-wide-page',8:'worker-general-postflop-page',9:'worker-compressed-postflop-page'}[version]
     threads=1 if mode in ['single','legacy'] else 16
     identity={'requestId':'cpu-benchmark','jobId':'cpu-benchmark','attempt':1,'specHash':sha(input_bytes)}
     events=[];lines=queue.Queue();started=time.perf_counter();cancel_at=None;sent_cancel=False
