@@ -5,6 +5,12 @@ import path from "node:path";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const commands = {
+  "bounded-build": ["build", "--release", "--locked", "--bin", "bounded-pilot"],
+  "bounded-test": ["test", "--locked", "--test", "bounded_tree"],
+  "query-clippy": ["clippy", "--locked", "--lib", "--bin", "query-session", "--bin", "locked-general", "--bin", "bounded-pilot", "--", "-D", "warnings"],
+  "locked-test": ["test", "--locked", "--test", "locked_general"],
+  "locked-build": ["build", "--release", "--locked", "--bin", "locked-general"],
+  "query-build": ["build", "--release", "--locked", "--bin", "query-session"],
   "gpu-ranks-build": ["build", "--release", "--locked", "--bin", "gpu-ranks"],
   "gpu-verify-build": ["build", "--release", "--locked", "--bin", "gpu-verify"],
   "build-parallel": ["build", "--release", "--locked", "--features", "parallel", "--bin", "riverline-solver"],
