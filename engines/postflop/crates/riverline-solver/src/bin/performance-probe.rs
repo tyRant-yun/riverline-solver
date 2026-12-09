@@ -3,6 +3,10 @@ use postflop_solver::*;
 use riverline_solver::{flop, general_postflop, turn};
 use serde_json::{json, Value};
 use std::{env, fs, time::Instant};
+#[path = "performance_probe/page.rs"]
+mod page;
+#[path = "performance_probe/seed.rs"]
+mod seed;
 
 #[cfg(feature = "experimental-allocator")]
 #[global_allocator]
@@ -38,6 +42,9 @@ fn peak_working_set() -> Option<usize> {
 
 fn run() -> Result<(), String> {
     let args: Vec<String> = env::args().collect();
+    if args.len() == 5 && args[1] == "page" {
+        return page::run(&args[2], &args[3], &args[4]);
+    }
     if args.len() == 4 && args[1] == "query" {
         if std::path::Path::new(&args[3]).exists() {
             return Err("refusing to overwrite query output".into());
@@ -58,8 +65,10 @@ fn run() -> Result<(), String> {
         )
         .map_err(|e| e.to_string());
     }
-    if args.len() != 4 {
-        return Err("performance-probe INPUT OUTPUT CHECK_INTERVAL | query NATIVE OUTPUT".into());
+    if args.len() != 4 && args.len() != 5 {
+        return Err(
+            "performance-probe INPUT OUTPUT CHECK_INTERVAL [SEED] | query NATIVE OUTPUT".into(),
+        );
     }
     if std::path::Path::new(&args[2]).exists()
         || std::path::Path::new(&format!("{}.native", args[2])).exists()
@@ -116,6 +125,13 @@ fn run() -> Result<(), String> {
     game.allocate_memory(compressed);
     let allocate_ms = phase.elapsed().as_secs_f64() * 1000.;
     let phase = Instant::now();
+    let seed_model = if args.len() == 5 {
+        Some(seed::apply(&game, &bytes, &args[4])?)
+    } else {
+        None
+    };
+    let seed_import_ms = phase.elapsed().as_secs_f64() * 1000.;
+    let phase = Instant::now();
     let mut exploitability = compute_exploitability(&game);
     let mut quality_ms = phase.elapsed().as_secs_f64() * 1000.;
     let mut cfr_ms = 0.;
@@ -166,9 +182,9 @@ fn run() -> Result<(), String> {
     save_data_to_file(&game, "riverline-performance-experiment/1", &native, None)?;
     let save_ms = phase.elapsed().as_secs_f64() * 1000.;
     let output = json!({"backend":if cfg!(feature="experimental-parallel") {"dcfr-rayon-experiment/1"} else {"dcfr-baseline-probe/1"},
-        "input":value,"iterations":iterations,"exploitability":exploitability,"qualityReached":exploitability <= limits.target_exploitability,
+        "input":value,"iterations":iterations,"exploitability":exploitability,"qualityReached":exploitability <= limits.target_exploitability,"seedModelSha256":seed_model,
         "stopReason":if exploitability <= limits.target_exploitability {"quality-target"} else if iterations == limits.max_iterations {"iteration-limit"} else {"time-limit"},"peakWorkingSetBytes":peak_working_set(),
-        "centeredRootEv":ev,"memoryBytes":memory,"phasesMs":{"buildPrecompute":build_ms,"allocate":allocate_ms,"cfr":cfr_ms,"quality":quality_ms,"evFinalize":finalize_ms,"query":query_ms,"save":save_ms},
+        "centeredRootEv":ev,"memoryBytes":memory,"phasesMs":{"buildPrecompute":build_ms,"allocate":allocate_ms,"seedImport":seed_import_ms,"cfr":cfr_ms,"quality":quality_ms,"evFinalize":finalize_ms,"query":query_ms,"save":save_ms},
         "elapsedMs":all.elapsed().as_secs_f64()*1000.,"privateCards":root.private_cards,"sampleNodes":std::iter::once(&root).chain(samples.iter()).collect::<Vec<_>>(),"root":root,"native":native,
         "allocator":if cfg!(feature="experimental-allocator") {"mimalloc-0.1.48"} else {"system"},"threads":env::var("RAYON_NUM_THREADS").ok()});
     fs::write(
