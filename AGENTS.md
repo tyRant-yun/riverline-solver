@@ -1,6 +1,6 @@
 # Solver开发约定
 
-换环境先读[接续入口](docs/HANDOFF-2026-12-04.md)，再查[状态](docs/STATUS.md)、[队列](docs/DEVELOPMENT.md)、[验证](docs/VALIDATION.md)和[依赖记录](engines/postflop/THIRD_PARTY.md)。历史文档在 `docs/archive`，不作为当前开发指令。
+先读[文档索引](docs/README.md)。历史文档不作为当前开发指令。
 
 固定上游commit、Rust1.85.1、Cargo.lock及单线程。使用脚本加载工具链，不用根目录默认cargo绕过；复用完整引擎，不无来源复制CFR。
 
