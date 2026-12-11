@@ -4,27 +4,19 @@
 
 The **postflop-solver reference** is the archived Riverline CPU build around upstream `b-inary/postflop-solver@9d1509f`, not the stock upstream binary. The [baseline key](BASELINES.md) explains the raw labels and distinct CUDA/product families.
 
-Start with the experiment table, not the fastest number. Each figure links to the original machine-readable evidence. Static SVGs are generated using Python standard library only; run `python -B benchmarks/generate_figures.py` or use `--check` to detect stale figures. This rerenders the charts and never starts a solver.
+## Research question
+
+Can an independent HU postflop solver return a policy at the same verified quality, with less computation or memory, without changing the game? The evidence below follows the engineering dependencies: establish game parity, verify policy and convergence, measure CPU work, distinguish storage and query latency, then test GPU offload. A shape count, diagnostic audit, and usable saved solve answer different questions.
+
+## Background and method
+
+Use the same board, weighted physical ranges, effective stacks, legal actions, raise semantics and chance rules before comparing implementations. Record the requested and actual configuration, including rejected and timed-out attempts. Half-NashConv is half the sum of both players' best-response gains; 1 cbb is 0.01 bb, and 0.1% of a 20 bb pot is 2 cbb. Report iteration time, training to quality, native save, independent reopen/audit and first usable query separately. The [head-to-head protocol](HEAD-TO-HEAD.md) defines the locked comparison; the [research index](../docs/research/README.md) labels measured, capacity-only and proposed work.
 
 ## Four charts to start with
 
-### Wide turn: time to solution quality
+### 1. Game parity and structural capacity
 
-![Wide turn: training seconds against pot-normalized exploitability, with a 0.1% target](figures/wide-turn-time-quality.svg)
-
-**Why:** Faster iterations and faster convergence are different. The horizontal axis counts training only; the vertical axis is half-NashConv as a percentage of the root pot, on a log scale. The dashed horizontal line marks 0.1%.
-
-**Readout:** On the 576 × 407 matched request, CFR+ missed the threshold. Both experimental DCFR paths reached it in 180 rounds and produced byte-identical TSVs. Active-seat traversal cut native start-to-candidate time from 68.22 to 47.38 s, while the postflop-solver reference wrote its native artifact in about 6.05 s. These are different artifact formats, and the new path is not a faster product result. [Curve CSV](results/wide-turn-training.csv) · [Wall time, size and checksum JSON](results/wide-turn-summary.json) · [Harness](hu_wide_turn_trial.mjs)
-
-### Six-node river: when can the first strategy be read?
-
-![Six-node river: paired median solve-and-save time and time to first queryable root](figures/matched-river-pilot-20261211.svg)
-
-**Why:** Launching, saving and reopening can dominate tiny trees. Compare two quality targets, with seven fresh-process pairs per target; separate solve + artifact from first usable root.
-
-**Readout:** At 0.5 cbb, the new path took longer to save but returned a queryable root sooner. At 0.2 cbb, do not carry over this conclusion. Neither case measures wide-range throughput. One cbb is 0.01 bb; pot-normalized values also depend on the root pot. [CSV](results/matched-river-pilot-20261211.csv) · [Harness](matched_river_pilot.py) · [Paired protocol](HEAD-TO-HEAD.md)
-
-### Three-street single-raised pot: how large is the tree?
+#### Three-street single-raised pot: how large is the tree?
 
 ![Full tree versus BB-first-check: public nodes and live action cells](figures/srp-capacity.svg)
 
@@ -32,7 +24,39 @@ Start with the experiment table, not the fastest number. Each figure links to th
 
 **Readout:** The full tree has 4.93M public nodes; the BB-first-check variant has 0.86M. The full tree was refused at 2 and 3 GiB. The smaller tree cleared the 3 GiB compressed preflight of the postflop-solver reference but timed out and wrote no archive. The chart shows structure, not time to solve or actual memory. [JSON](results/srp-capacity-summary.json) · [Acceptance notes](../docs/research/SRP-DEPTH-WIDTH-ACCEPTANCE.md)
 
-### CUDA: how much device time does batching save?
+### 2. Correctness and time to target quality
+
+#### Wide turn: time to solution quality
+
+![Wide turn: training seconds against pot-normalized exploitability, with a 0.1% target](figures/wide-turn-time-quality.svg)
+
+**Why:** Faster iterations and faster convergence are different. The horizontal axis counts training only; the vertical axis is half-NashConv as a percentage of the root pot, on a log scale. The dashed horizontal line marks 0.1%.
+
+**Readout:** On the 576 × 407 matched request, CFR+ missed the threshold. Both experimental DCFR paths reached it in 180 rounds and produced byte-identical TSVs. Active-seat traversal cut observed native process time from 68.22 to 47.38 s (one cold observation per route), while the postflop-solver reference wrote its native artifact in about 6.05 s. These are different artifact formats, and the new path is not a faster product result. [Curve CSV](results/wide-turn-training.csv) · [Wall time, size and checksum JSON](results/wide-turn-summary.json) · [Harness](hu_wide_turn_trial.mjs)
+
+### 3. CPU hot paths, fixed-policy audits, and rejected optimizations
+
+The [CPU engineering report](ENGINEERING-LESSONS.md) follows the wide-turn bottleneck from profiling to exact rank sweeps and shared best-response work. M14's 48.4% and M15's 34.0% reductions are medians of six paired **audit-only** observations per phase on the frozen synthetic 352 × 416 policy, against different baselines. Payoffs and both best responses matched bit for bit. These percentages cannot be added or read as training or product speedups. Scratch reuse and layout changes did not consistently win.
+
+![Six candidate-to-baseline audit-time pairs for each of M14 and M15](figures/wide-turn-audit-pairs.svg)
+
+[Paired raw CSV](results/wide-turn-audit-pairs.csv) · [Figure generator](generate_audit_pairs_figure.py)
+
+The same report separates two more questions: f32 halved nominal bank bytes but changed some action probabilities; tiled average files lowered **logical** reads/writes in a separate wide-flop run, which did not meet its accuracy gate or emit a snapshot.
+
+### 4. Memory, storage and first query
+
+#### Six-node river: when can the first strategy be read?
+
+![Six-node river: paired median solve-and-save time and time to first queryable root](figures/matched-river-pilot-20261211.svg)
+
+**Why:** Launching, saving and reopening can dominate tiny trees. Compare two quality targets, with seven fresh-process pairs per target; separate solve + artifact from first usable root.
+
+**Readout:** At 0.5 cbb, the new path took longer to save but returned a queryable root sooner. At 0.2 cbb, do not carry over this conclusion. Neither case measures wide-range throughput. One cbb is 0.01 bb; pot-normalized values also depend on the root pot. [CSV](results/matched-river-pilot-20261211.csv) · [Harness](matched_river_pilot.py) · [Paired protocol](HEAD-TO-HEAD.md)
+
+### 5. GPU evidence
+
+#### CUDA: how much device time does batching save?
 
 ![CUDA terminal microbenchmark: eight independent rows versus one batch per seat](figures/hu-3bet-cuda-terminal-batch-20261211.svg)
 
@@ -44,18 +68,17 @@ Start with the experiment table, not the fastest number. Each figure links to th
 
 | Experiment and chart | Raw evidence | Why run it / what to watch |
 |---|---|---|
+| [Wide turn saved bytes](figures/wide-turn-artifact.svg) | [JSON](results/wide-turn-summary.json) | Byte-identical DCFR output was not smaller. CFR+ missed the target and did not emit a file; missing is not a zero-size solve. |
 | [postflop-solver reference flop convergence](figures/legacy-flop-convergence.svg) | [CSV](results/legacy-flop-convergence.csv) | Observe convergence versus iteration on the archived CPU flop. Half-NashConv / root pot is converted to percent; logarithmic Y. Audit and cumulative update timings are preserved in the CSV. Not independent-engine convergence. |
-| [postflop-solver reference flop update timing](figures/legacy-flop-update-times.svg) | [CSV](results/legacy-flop-update-times.csv) | Check if update cost is stable rather than inferring it from cumulative times; use `update_ms`, not the separate audit cost. |
-| [Legacy-family product paired](figures/legacy-product-paired.svg) | [JSONL](results/legacy-product-paired.jsonl) | Detect whether analysis is usable after persistence, not just finished in memory. Both labels are historical Riverline builds around postflop-solver, not current independent versus old. Failed saves retain stop time; no fabricated query time or acceptance. See [product paths](flop-product-paths.json) and [head-to-head notes](HEAD-TO-HEAD.md). |
-| [Matched river pilot](figures/matched-river-pilot-20261211.svg) | [CSV](results/matched-river-pilot-20261211.csv) | Split fresh-process solve + artifact from root-ready latency for the same toy tree. Seven paired runs per absolute cbb threshold; cold processes, ordinary OS file cache; independent audit separate. Signature/launch/artifact differences matter on such a short run. [Harness](matched_river_pilot.py). |
 | [Matched river rule ablation](figures/matched-river-ablation-20261211.svg) | [CSV](results/matched-river-ablation-20261211.csv) | Isolate simultaneous vs alternating scheduling, then test CFR+ as a combined clipping + averaging change. Plot rounds on a logarithmic scale. Time/output data in CSV; reference old DCFR holds fixed. Don't infer wide-tree performance. [Harness and holdout](HEAD-TO-HEAD.md#paired-six-node-cpu-pilot-separate-from-the-six-locked-cases). |
-| [Matched river memory](figures/matched-river-memory-20261211.svg) | [JSON](results/matched-river-memory-20261211.json) | Measure actual Windows solve-process memory instead of treating requested budget as usage. Separate working set from commit charge, seven samples for old DCFR vs independent CFR+ at 0.2 cbb. Excludes host and separate querying. [Harness](matched_river_memory.py). |
-| [Restricted legacy CUDA rule ablation](figures/restricted-cuda-ablation.svg) | [CSV](results/restricted-cuda-ablation.csv) | Compare wall time for DCFR and CFR+ in each restricted river/turn profile. Raw rows preserve rounds, update time, transfer volume and memory to separate convergence from overhead. This is not independent CUDA or general three-street support. |
-| [Wide HU 3-bet CUDA terminal batch](figures/hu-3bet-cuda-terminal-batch-20261211.svg) | [JSON](results/hu-3bet-cuda-terminal-batch-20261211.json) | Compare eight separate rows with one eight-row launch per seat. Seven measurements after setup on an RTX 4060 Laptop GPU; raw includes host clock, device-array bytes and numerical error. No private weights are in the file. [Harness](hu_3bet_cuda_terminal_batch.py). |
 | [Wide turn convergence](figures/wide-turn-convergence.svg) · [active-seat ablation](figures/wide-turn-focus.svg) | [Curve CSV](results/wide-turn-training.csv) · [summary JSON](results/wide-turn-summary.json) | Separate the update rule from the traversal. CFR+ missed the threshold; the two discounted runs emitted byte-identical snapshots, with different time spent in training. No 10× claim; independent replay and old native-format sizes have different boundaries. [Harness](hu_wide_turn_trial.mjs) · [checks](../src/cpu/TURN.md#full-two-street-turn-trial-on-576--407-intact-combinations). |
 | [Wide turn elapsed quality](figures/wide-turn-time-quality.svg) | [CSV](results/wide-turn-training.csv) | Compare quality by training seconds rather than matched round. The chart only plots observed checkpoints; missed runs are not extrapolated. |
-| [Wide turn saved bytes](figures/wide-turn-artifact.svg) | [JSON](results/wide-turn-summary.json) | Byte-identical DCFR output was not smaller. CFR+ missed the target and did not emit a file; missing is not a zero-size solve. |
-| [Three-street SRP capacity](figures/srp-capacity.svg) | [JSON](results/srp-capacity-summary.json) | Isolate structural size from preflight, measured peak memory and time to an actual saved solution. |
+| [postflop-solver reference flop update timing](figures/legacy-flop-update-times.svg) | [CSV](results/legacy-flop-update-times.csv) | Check if update cost is stable rather than inferring it from cumulative times; use `update_ms`, not the separate audit cost. |
+| [Matched river memory](figures/matched-river-memory-20261211.svg) | [JSON](results/matched-river-memory-20261211.json) | Measure actual Windows solve-process memory instead of treating requested budget as usage. Separate working set from commit charge, seven samples for old DCFR vs independent CFR+ at 0.2 cbb. Excludes host and separate querying. [Harness](matched_river_memory.py). |
+| [Matched river pilot](figures/matched-river-pilot-20261211.svg) | [CSV](results/matched-river-pilot-20261211.csv) | Split fresh-process solve + artifact from root-ready latency for the same toy tree. Seven paired runs per absolute cbb threshold; cold processes, ordinary OS file cache; independent audit separate. Signature/launch/artifact differences matter on such a short run. [Harness](matched_river_pilot.py). |
+| [Legacy-family product paired](figures/legacy-product-paired.svg) | [JSONL](results/legacy-product-paired.jsonl) | Detect whether analysis is usable after persistence, not just finished in memory. Both labels are historical Riverline builds around postflop-solver, not current independent versus old. Failed saves retain stop time; no fabricated query time or acceptance. See [product paths](flop-product-paths.json) and [head-to-head notes](HEAD-TO-HEAD.md). |
+| [Restricted legacy CUDA rule ablation](figures/restricted-cuda-ablation.svg) | [CSV](results/restricted-cuda-ablation.csv) | Compare wall time for DCFR and CFR+ in each restricted river/turn profile. Raw rows preserve rounds, update time, transfer volume and memory to separate convergence from overhead. This is not independent CUDA or general three-street support. |
+| [Wide HU 3-bet CUDA terminal batch](figures/hu-3bet-cuda-terminal-batch-20261211.svg) | [JSON](results/hu-3bet-cuda-terminal-batch-20261211.json) | Compare eight separate rows with one eight-row launch per seat. Seven measurements after setup on an RTX 4060 Laptop GPU; raw includes host clock, device-array bytes and numerical error. No private weights are in the file. [Harness](hu_3bet_cuda_terminal_batch.py). |
 
 ## Map from research questions to harnesses
 
