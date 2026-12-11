@@ -69,3 +69,5 @@ Start with the experiment table, not the fastest number. Each figure links to th
 | Can CUDA reproduce CPU terminal values efficiently? | [Smoke](hu_3bet_cuda_terminal_smoke.py), [terminal batch](hu_3bet_cuda_terminal_batch.py), [PTX](hu_3bet_terminal_batch.ptx), [CUDA lab](../cuda/README.md) | Isolated correctness and elapsed time; VRAM accounting of declared arrays does not imply full process or full solver memory. |
 
 Historical reports: [original research results](RESEARCH-RESULTS.md), [head-to-head measurements and sample caveats](HEAD-TO-HEAD.md), [GPU acceptance and what is still missing](PERFORMANCE-GPU-ACCEPTANCE.md) and [predeclared protocol](PROTOCOL.md). Harnesses that depend on archived binaries or private range fixtures cannot be reproduced from this source checkout alone. For comparisons, hold input/tree/output/quality fixed and always preserve failed trials.
+
+[Read the CPU engineering lessons](ENGINEERING-LESSONS.md): paired wide-turn audit data, rejected optimizations, f32 precision checks and wide-flop capacity limits.
