@@ -1,0 +1,53 @@
+{
+  "fixtures": {
+    "benchmarks/cases.json": "3d2d3c78a60a56b33d1af0215d697ab72f8e4a0bd8d740a8df3c67b7f64e120f",
+    "benchmarks/verify.py": "d4a8f5f93b37e64fc5f759495f19de5b7a41f2139c4da41f8d99abb8a1a072cf",
+    "tests/oracle/exact.py": "f8a8629df8c41f2cdd9c3f4f0d8701900c6c7b5d7b3f2c389b1a89d45a7e15b9",
+    "tests/oracle/turn_best_response.py": "5d6891ac6e4be57a8edf6aac3b35049fef19e2d4836e64cd4d9586dc4253a6a7",
+    "src/cpu/tests/fixtures/hu_capacity.rs": "a814520e2f194db177683572db2f53a94d759334fbde8904075e2dceea66e25a",
+    "src/cpu/tests/river.rs": "40dd883170bde6709b4fd0ddf0fda6bb9a9bdc95b8982243911a523d157da1e7",
+    "src/cpu/tests/turn.rs": "27963f566299ede41171773b2451bb7c2ada30f3d89c738bbcb9edbad7cae356",
+    "src/cpu/tests/factored_flop_train.rs": "582899050b0806f3468678759eea4c119b0024298ee400eda5c99fa6320135b9",
+    "src/cpu/tests/flop_policy.rs": "a6d68ff679039f0d3dc7f82436856c245a0a05bece6866723603ed3191a03dab",
+    "src/cpu/tests/hu_capacity_fixtures.rs": "bfa9788462698f4401658f54d4ef82e844fa3057c9ffe592534f0037cc814c96",
+    "src/cpu/tests/turn_export.rs": "11542d4a5c0686da0e99ca705f9aeae7bd1c1912fe8b0a3485f43fc64e9482b7"
+  },
+  "witnesses": [
+    {
+      "suite": "river",
+      "name": "blockers_and_ties"
+    },
+    {
+      "suite": "river",
+      "name": "factored_alternating_train_matches_pair_reference_with_weighted_blockers"
+    },
+    {
+      "suite": "turn",
+      "name": "two_outs_and_all_candidate_cards"
+    },
+    {
+      "suite": "turn",
+      "name": "focused_discounted_turn_trial_preserves_policy_value_and_best_responses"
+    },
+    {
+      "suite": "factored_flop_train",
+      "name": "independently_advance_scalar_and_factored_four_by_four"
+    },
+    {
+      "suite": "flop_policy",
+      "name": "all_in_profile_and_both_information_set_responses_match_fraction_oracle"
+    },
+    {
+      "suite": "hu_capacity_fixtures",
+      "name": "frozen_hu_capacity_fixtures_record_positive_support_without_pruning"
+    },
+    {
+      "suite": "turn_export",
+      "name": "bad_input_or_quality_miss_never_emits_snapshot"
+    },
+    {
+      "suite": "turn_export",
+      "name": "attained_result_is_distinct_from_progress"
+    }
+  ]
+}
