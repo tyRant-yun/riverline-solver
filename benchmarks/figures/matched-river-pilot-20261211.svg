@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="425" viewBox="0 0 920 425" role="img" aria-labelledby="t d">
+<title id="t">Six-node river: fresh-process paired pilot</title><desc id="d">Median milliseconds · 7 pairs per target · external audit excluded. 0.2 cbb · solve + artifact: old 7.0531, new 23.2645; 0.2 cbb · first usable root: old 18.3, new 24.0467; 0.5 cbb · solve + artifact: old 6.5045, new 7.5446; 0.5 cbb · first usable root: old 17.3814, new 8.3562</desc>
+<rect width="920" height="425" fill="#f5f8f7" rx="18"/>
+<g font-family="system-ui,sans-serif" fill="#172b32">
+<text x="32" y="40" font-size="25" font-weight="700">Six-node river: fresh-process paired pilot</text>
+<text x="32" y="66" font-size="14" fill="#39505a">Median milliseconds · 7 pairs per target · external audit excluded</text>
+<text x="32" y="102" font-size="15" font-weight="700">0.2 cbb · solve + artifact</text>
+<text x="32" y="131" font-size="12">old</text>
+<rect x="205" y="119" width="155" height="15" rx="3" fill="#116a67"/>
+<text x="370" y="131" font-size="12">7.053</text>
+<text x="32" y="155" font-size="12">new</text>
+<rect x="205" y="143" width="512" height="15" rx="3" fill="#ac4d23"/>
+<text x="727" y="155" font-size="12">23.26</text>
+<text x="32" y="181" font-size="15" font-weight="700">0.2 cbb · first usable root</text>
+<text x="32" y="210" font-size="12">old</text>
+<rect x="205" y="198" width="403" height="15" rx="3" fill="#116a67"/>
+<text x="618" y="210" font-size="12">18.3</text>
+<text x="32" y="234" font-size="12">new</text>
+<rect x="205" y="222" width="530" height="15" rx="3" fill="#ac4d23"/>
+<text x="745" y="234" font-size="12">24.05</text>
+<text x="32" y="260" font-size="15" font-weight="700">0.5 cbb · solve + artifact</text>
+<text x="32" y="289" font-size="12">old</text>
+<rect x="205" y="277" width="143" height="15" rx="3" fill="#116a67"/>
+<text x="358" y="289" font-size="12">6.505</text>
+<text x="32" y="313" font-size="12">new</text>
+<rect x="205" y="301" width="166" height="15" rx="3" fill="#ac4d23"/>
+<text x="381" y="313" font-size="12">7.545</text>
+<text x="32" y="339" font-size="15" font-weight="700">0.5 cbb · first usable root</text>
+<text x="32" y="368" font-size="12">old</text>
+<rect x="205" y="356" width="383" height="15" rx="3" fill="#116a67"/>
+<text x="598" y="368" font-size="12">17.38</text>
+<text x="32" y="392" font-size="12">new</text>
+<rect x="205" y="380" width="184" height="15" rx="3" fill="#ac4d23"/>
+<text x="399" y="392" font-size="12">8.356</text>
+</g></svg>

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="346" viewBox="0 0 920 346" role="img" aria-labelledby="t d">
+<title id="t">Six-node river: training-rule ablation</title><desc id="d">Median rounds at 0.2 cbb · old holds DCFR fixed · logarithmic bars. vanilla: old 200, new 13090; alternating-vanilla: old 200, new 160; cfr-plus: old 200, new 90</desc>
+<rect width="920" height="346" fill="#f5f8f7" rx="18"/>
+<g font-family="system-ui,sans-serif" fill="#172b32">
+<text x="32" y="40" font-size="25" font-weight="700">Six-node river: training-rule ablation</text>
+<text x="32" y="66" font-size="14" fill="#39505a">Median rounds at 0.2 cbb · old holds DCFR fixed · logarithmic bars</text>
+<text x="32" y="102" font-size="15" font-weight="700">vanilla</text>
+<text x="32" y="131" font-size="12">old</text>
+<rect x="205" y="119" width="88" height="15" rx="3" fill="#116a67"/>
+<text x="303" y="131" font-size="12">200</text>
+<text x="32" y="155" font-size="12">new</text>
+<rect x="205" y="143" width="530" height="15" rx="3" fill="#ac4d23"/>
+<text x="745" y="155" font-size="12">1.309e+04</text>
+<text x="32" y="181" font-size="15" font-weight="700">alternating-vanilla</text>
+<text x="32" y="210" font-size="12">old</text>
+<rect x="205" y="198" width="88" height="15" rx="3" fill="#116a67"/>
+<text x="303" y="210" font-size="12">200</text>
+<text x="32" y="234" font-size="12">new</text>
+<rect x="205" y="222" width="64" height="15" rx="3" fill="#ac4d23"/>
+<text x="279" y="234" font-size="12">160</text>
+<text x="32" y="260" font-size="15" font-weight="700">cfr-plus</text>
+<text x="32" y="289" font-size="12">old</text>
+<rect x="205" y="277" width="88" height="15" rx="3" fill="#116a67"/>
+<text x="303" y="289" font-size="12">200</text>
+<text x="32" y="313" font-size="12">new</text>
+<rect x="205" y="301" width="4" height="15" rx="3" fill="#ac4d23"/>
+<text x="219" y="313" font-size="12">90</text>
+</g></svg>

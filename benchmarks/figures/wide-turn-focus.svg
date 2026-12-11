@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="267" viewBox="0 0 920 267" role="img" aria-labelledby="t d">
+<title id="t">Wide turn: same discounted policy, less work</title><desc id="d">Seconds | sequential engineering runs | independent Python replay excluded. Native start to saved candidate: dcfr 68.222, dcfr-focus 47.375; Training up to 180 rounds: dcfr 62.46, dcfr-focus 41.508</desc>
+<rect width="920" height="267" fill="#f5f8f7" rx="18"/>
+<g font-family="system-ui,sans-serif" fill="#172b32">
+<text x="32" y="40" font-size="25" font-weight="700">Wide turn: same discounted policy, less work</text>
+<text x="32" y="66" font-size="14" fill="#39505a">Seconds | sequential engineering runs | independent Python replay excluded</text>
+<text x="32" y="102" font-size="15" font-weight="700">Native start to saved candidate</text>
+<text x="32" y="131" font-size="12">dcfr</text>
+<rect x="205" y="119" width="530" height="15" rx="3" fill="#116a67"/>
+<text x="745" y="131" font-size="12">68.22</text>
+<text x="32" y="155" font-size="12">dcfr-focus</text>
+<rect x="205" y="143" width="368" height="15" rx="3" fill="#ac4d23"/>
+<text x="583" y="155" font-size="12">47.38</text>
+<text x="32" y="181" font-size="15" font-weight="700">Training up to 180 rounds</text>
+<text x="32" y="210" font-size="12">dcfr</text>
+<rect x="205" y="198" width="485" height="15" rx="3" fill="#116a67"/>
+<text x="700" y="210" font-size="12">62.46</text>
+<text x="32" y="234" font-size="12">dcfr-focus</text>
+<rect x="205" y="222" width="322" height="15" rx="3" fill="#ac4d23"/>
+<text x="537" y="234" font-size="12">41.51</text>
+</g></svg>

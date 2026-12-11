@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="521" viewBox="0 0 920 521" role="img" aria-labelledby="t d">
+<title id="t">Wide turn: CFR+ vs discounted regret</title><desc id="d">Half-NashConv (cbb) | target 2 cbb | same 576 x 407 shape | logarithmic bars. Round 20: cfr-plus 168.048, dcfr 128.981, dcfr-focus 128.981; Round 80: cfr-plus 24.3719, dcfr 7.84779, dcfr-focus 7.84779; Round 140: cfr-plus 9.96283, dcfr 3.09711, dcfr-focus 3.09711; Round 180: cfr-plus 6.72456, dcfr 1.99758, dcfr-focus 1.99758</desc>
+<rect width="920" height="521" fill="#f5f8f7" rx="18"/>
+<g font-family="system-ui,sans-serif" fill="#172b32">
+<text x="32" y="40" font-size="25" font-weight="700">Wide turn: CFR+ vs discounted regret</text>
+<text x="32" y="66" font-size="14" fill="#39505a">Half-NashConv (cbb) | target 2 cbb | same 576 x 407 shape | logarithmic bars</text>
+<text x="32" y="102" font-size="15" font-weight="700">Round 20</text>
+<text x="32" y="131" font-size="12">cfr-plus</text>
+<rect x="205" y="119" width="530" height="15" rx="3" fill="#116a67"/>
+<text x="745" y="131" font-size="12">168</text>
+<text x="32" y="155" font-size="12">dcfr</text>
+<rect x="205" y="143" width="498" height="15" rx="3" fill="#ac4d23"/>
+<text x="713" y="155" font-size="12">129</text>
+<text x="32" y="179" font-size="12">dcfr-focus</text>
+<rect x="205" y="167" width="498" height="15" rx="3" fill="#4f62a1"/>
+<text x="713" y="179" font-size="12">129</text>
+<text x="32" y="205" font-size="15" font-weight="700">Round 80</text>
+<text x="32" y="234" font-size="12">cfr-plus</text>
+<rect x="205" y="222" width="300" height="15" rx="3" fill="#116a67"/>
+<text x="515" y="234" font-size="12">24.37</text>
+<text x="32" y="258" font-size="12">dcfr</text>
+<rect x="205" y="246" width="166" height="15" rx="3" fill="#ac4d23"/>
+<text x="381" y="258" font-size="12">7.848</text>
+<text x="32" y="282" font-size="12">dcfr-focus</text>
+<rect x="205" y="270" width="166" height="15" rx="3" fill="#4f62a1"/>
+<text x="381" y="282" font-size="12">7.848</text>
+<text x="32" y="308" font-size="15" font-weight="700">Round 140</text>
+<text x="32" y="337" font-size="12">cfr-plus</text>
+<rect x="205" y="325" width="194" height="15" rx="3" fill="#116a67"/>
+<text x="409" y="337" font-size="12">9.963</text>
+<text x="32" y="361" font-size="12">dcfr</text>
+<rect x="205" y="349" width="56" height="15" rx="3" fill="#ac4d23"/>
+<text x="271" y="361" font-size="12">3.097</text>
+<text x="32" y="385" font-size="12">dcfr-focus</text>
+<rect x="205" y="373" width="56" height="15" rx="3" fill="#4f62a1"/>
+<text x="271" y="385" font-size="12">3.097</text>
+<text x="32" y="411" font-size="15" font-weight="700">Round 180</text>
+<text x="32" y="440" font-size="12">cfr-plus</text>
+<rect x="205" y="428" width="148" height="15" rx="3" fill="#116a67"/>
+<text x="363" y="440" font-size="12">6.725</text>
+<text x="32" y="464" font-size="12">dcfr</text>
+<rect x="205" y="452" width="4" height="15" rx="3" fill="#ac4d23"/>
+<text x="219" y="464" font-size="12">1.998</text>
+<text x="32" y="488" font-size="12">dcfr-focus</text>
+<rect x="205" y="476" width="4" height="15" rx="3" fill="#4f62a1"/>
+<text x="219" y="488" font-size="12">1.998</text>
+</g></svg>

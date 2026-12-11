@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="400" viewBox="0 0 920 400" role="img" aria-labelledby="t d">
+<title id="t">Legacy flop: convergence</title><desc id="d">Half-NashConv / root pot (%) · log scale. Raw values in the linked CSV.</desc>
+<rect width="920" height="400" fill="#f5f8f7" rx="18"/>
+<g font-family="system-ui,sans-serif" fill="#172b32">
+<text x="32" y="40" font-size="25" font-weight="700">Legacy flop: convergence</text>
+<text x="32" y="65" font-size="14">Half-NashConv / root pot (%) · log scale</text>
+<path d="M104 320.00 H869" stroke="#c3d2d0"/>
+<text x="94" y="324.00" text-anchor="end" font-size="12">0.009803</text>
+<path d="M104 319.52 H869" stroke="#c3d2d0"/>
+<text x="94" y="323.52" text-anchor="end" font-size="12">0.01</text>
+<path d="M104 263.69 H869" stroke="#c3d2d0"/>
+<text x="94" y="267.69" text-anchor="end" font-size="12">0.1</text>
+<path d="M104 207.86 H869" stroke="#c3d2d0"/>
+<text x="94" y="211.86" text-anchor="end" font-size="12">1</text>
+<path d="M104 152.03 H869" stroke="#c3d2d0"/>
+<text x="94" y="156.03" text-anchor="end" font-size="12">10</text>
+<path d="M104 102.00 H869" stroke="#c3d2d0"/>
+<text x="94" y="106.00" text-anchor="end" font-size="12">78.73</text>
+<polyline points="104.00,102.00 119.61,131.51 135.22,162.94 150.84,197.00 166.45,215.70 182.06,227.06 197.67,234.89 213.29,236.95 228.90,243.39 244.51,250.63 260.12,256.73 275.73,261.11 291.35,264.82 306.96,268.14 322.57,271.15 338.18,273.94 353.80,276.53 369.41,278.95 385.02,281.25 400.63,283.42 416.24,285.50 431.86,287.52 447.47,289.46 463.08,291.33 478.69,293.12 494.31,294.83 509.92,290.76 525.53,292.73 541.14,294.23 556.76,295.64 572.37,297.02 587.98,298.38 603.59,299.75 619.20,301.12 634.82,302.48 650.43,303.84 666.04,305.18 681.65,306.49 697.27,307.77 712.88,309.03 728.49,310.26 744.10,311.46 759.71,312.64 775.33,313.79 790.94,314.90 806.55,315.98 822.16,317.03 837.78,318.05 853.39,319.04 869.00,320.00" fill="none" stroke="#116a67" stroke-width="2"/>
+<text x="104.00" y="344" text-anchor="middle" font-size="12">0</text>
+<text x="294.47" y="344" text-anchor="middle" font-size="12">122</text>
+<text x="486.50" y="344" text-anchor="middle" font-size="12">245</text>
+<text x="678.53" y="344" text-anchor="middle" font-size="12">368</text>
+<text x="869.00" y="344" text-anchor="middle" font-size="12">490</text>
+<text x="486" y="370" text-anchor="middle" font-size="13">Iteration</text>
+</g></svg>
