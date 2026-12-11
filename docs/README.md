@@ -1,6 +1,6 @@
 # Documentation map / 文档导航
 
-[English home](../README.md) · [中文首页](../README.zh-CN.md) · [Benchmark atlas](../benchmarks/README.md) · [中文图集](../benchmarks/README.zh-CN.md)
+[English home](../README.md) · [中文首页](../README.zh-CN.md) · [Benchmark atlas](../benchmarks/README.md) · [中文图集](../benchmarks/README.zh-CN.md) · [Research index / 研究索引](research/README.md)
 
 ## Start with your question / 按问题查阅
 

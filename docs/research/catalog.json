@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "source_commit": "81f64232a3d99354a5b6b312a77cee13110ff964",
+  "path_base": "repository_root",
+  "experiments": [
+    {
+      "id": "WT-01",
+      "status": "measured_exploratory",
+      "report": "docs/research/WIDE-TURN.md",
+      "data": [
+        "benchmarks/results/wide-turn-summary.json",
+        "benchmarks/results/wide-turn-training.csv"
+      ]
+    },
+    {
+      "id": "WT-02",
+      "status": "proposed_unmeasured",
+      "report": "docs/research/WIDE-TURN.md",
+      "data": []
+    },
+    {
+      "id": "SRP-CAP",
+      "status": "capacity_census_and_guarded_legacy_attempt",
+      "report": "docs/research/SRP-DEPTH-WIDTH-ACCEPTANCE.md",
+      "data": [
+        "benchmarks/results/srp-capacity-summary.json"
+      ]
+    },
+    {
+      "id": "GPU-TERM",
+      "status": "measured_kernel_only",
+      "report": "benchmarks/README.md",
+      "data": [
+        "benchmarks/results/hu-3bet-cuda-terminal-batch-20261211.json"
+      ]
+    }
+  ]
+}
