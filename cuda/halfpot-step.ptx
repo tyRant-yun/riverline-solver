@@ -1,0 +1,79 @@
+.version 7.0
+.target sm_50
+.address_size 64
+
+// Concrete half-pot fixture only: two OOP hands, one IP hand.
+// q-check/fold, q-bet/call occupy first two channels of resident_update.
+.visible .entry prepare_halfpot(.param .u64 data, .param .u32 allowed) {
+    .reg .pred %p<4>;
+    .reg .b32 %r<4>;
+    .reg .b64 %a<4>;
+    .reg .f32 %f<16>;
+    ld.param.u64 %a1,[data];
+    ld.param.u32 %r1,[allowed];
+    mov.u32 %r2,%tid.x;
+    setp.ge.u32 %p1,%r2,3;
+    @%p1 ret;
+    mul.wide.u32 %a2,%r2,4;
+    add.u64 %a3,%a1,%a2;
+    // Regret match for the OOP rows and IP row, then fixed half-pot topology.
+    ld.global.f32 %f1,[%a1+36];
+    ld.global.f32 %f2,[%a1+48];
+    ld.global.f32 %f3,[%a1+40];
+    ld.global.f32 %f4,[%a1+52];
+    ld.global.f32 %f5,[%a1+44];
+    ld.global.f32 %f6,[%a1+56];
+    max.f32 %f1,%f1,0f00000000;
+    max.f32 %f2,%f2,0f00000000;
+    max.f32 %f3,%f3,0f00000000;
+    max.f32 %f4,%f4,0f00000000;
+    max.f32 %f5,%f5,0f00000000;
+    max.f32 %f6,%f6,0f00000000;
+    add.f32 %f1,%f1,%f2;
+    add.f32 %f3,%f3,%f4;
+    add.f32 %f5,%f5,%f6;
+    setp.gt.f32 %p2,%f1,0f00000000;
+    @%p2 div.rn.f32 %f2,%f2,%f1;
+    @!%p2 mov.f32 %f2,0f3F000000;
+    setp.gt.f32 %p2,%f3,0f00000000;
+    @%p2 div.rn.f32 %f4,%f4,%f3;
+    @!%p2 mov.f32 %f4,0f3F000000;
+    setp.gt.f32 %p2,%f5,0f00000000;
+    @%p2 div.rn.f32 %f6,%f6,%f5;
+    @!%p2 mov.f32 %f6,0f3F000000;
+    ld.global.f32 %f7,[%a1+24];
+    ld.global.f32 %f8,[%a1+28];
+    ld.global.f32 %f9,[%a1+32];
+    and.b32 %r3,%r1,1;
+    setp.ne.u32 %p3,%r3,0;
+    @!%p3 mov.f32 %f7,0f00000000;
+    and.b32 %r3,%r1,2;
+    setp.ne.u32 %p3,%r3,0;
+    @!%p3 mov.f32 %f8,0f00000000;
+    setp.eq.u32 %p3,%r2,2;
+    @%p3 bra IP;
+    shl.b32 %r3,1,%r2;
+    and.b32 %r3,%r3,%r1;
+    setp.ne.u32 %p3,%r3,0;
+    @!%p3 mov.f32 %f9,0f00000000;
+    setp.eq.u32 %p3,%r2,0;
+    selp.f32 %f10,0f42C80000,0fC2C80000,%p3;
+    mul.f32 %f11,%f10,%f9;
+    add.f32 %f12,%f10,%f10;
+    sub.f32 %f12,%f12,0f42C80000;
+    mul.f32 %f12,%f12,%f6;
+    add.f32 %f12,%f12,0f42C80000;
+    mul.f32 %f12,%f12,%f9;
+    bra STORE;
+IP:
+    mul.f32 %f7,%f7,%f2;
+    mul.f32 %f8,%f8,%f4;
+    add.f32 %f11,%f7,%f8;
+    mul.f32 %f11,%f11,0fC2C80000;
+    sub.f32 %f12,%f8,%f7;
+    mul.f32 %f12,%f12,0f43480000;
+STORE:
+    st.global.f32 [%a3],%f11;
+    st.global.f32 [%a3+12],%f12;
+    ret;
+}

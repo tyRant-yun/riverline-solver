@@ -1,0 +1,58 @@
+.version 7.0
+.target sm_50
+.address_size 64
+// Seven contiguous SoA channels per batch: q0,q1,own_reach,r0,r1,s0,s1.
+.visible .entry resident_update(.param .u64 data, .param .u32 n) {
+    .reg .pred %p<3>;
+    .reg .b32 %r<8>;
+    .reg .b64 %a<11>;
+    .reg .f32 %f<20>;
+    ld.param.u64 %a1, [data];
+    ld.param.u32 %r1, [n];
+    mov.u32 %r2,%ctaid.x;
+    mov.u32 %r3,%ntid.x;
+    mov.u32 %r4,%tid.x;
+    mad.lo.u32 %r5,%r2,%r3,%r4;
+    setp.ge.u32 %p1,%r5,%r1;
+    @%p1 ret;
+    mul.wide.u32 %a2,%r1,4;
+    mul.wide.u32 %a3,%r5,4;
+    add.u64 %a4,%a1,%a3;
+    add.u64 %a5,%a4,%a2;
+    add.u64 %a6,%a5,%a2;
+    add.u64 %a7,%a6,%a2;
+    add.u64 %a8,%a7,%a2;
+    add.u64 %a9,%a8,%a2;
+    add.u64 %a10,%a9,%a2;
+    ld.global.f32 %f1,[%a4];
+    ld.global.f32 %f2,[%a5];
+    ld.global.f32 %f3,[%a6];
+    ld.global.f32 %f4,[%a7];
+    ld.global.f32 %f5,[%a8];
+    ld.global.f32 %f6,[%a9];
+    ld.global.f32 %f7,[%a10];
+    max.f32 %f8,%f4,0f00000000;
+    max.f32 %f9,%f5,0f00000000;
+    add.f32 %f10,%f8,%f9;
+    setp.gt.f32 %p2,%f10,0f00000000;
+    mov.f32 %f11,0f3F000000;
+    mov.f32 %f12,0f3F000000;
+    @%p2 div.rn.f32 %f11,%f8,%f10;
+    @%p2 div.rn.f32 %f12,%f9,%f10;
+    mul.f32 %f13,%f1,%f11;
+    mul.f32 %f14,%f2,%f12;
+    add.f32 %f15,%f13,%f14;
+    sub.f32 %f16,%f1,%f15;
+    sub.f32 %f17,%f2,%f15;
+    add.f32 %f4,%f4,%f16;
+    add.f32 %f5,%f5,%f17;
+    mul.f32 %f18,%f3,%f11;
+    mul.f32 %f19,%f3,%f12;
+    add.f32 %f6,%f6,%f18;
+    add.f32 %f7,%f7,%f19;
+    st.global.f32 [%a7],%f4;
+    st.global.f32 [%a8],%f5;
+    st.global.f32 [%a9],%f6;
+    st.global.f32 [%a10],%f7;
+    ret;
+}
