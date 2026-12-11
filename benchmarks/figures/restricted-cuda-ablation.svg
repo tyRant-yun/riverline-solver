@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="583" viewBox="0 0 920 583" role="img" aria-labelledby="t d">
+<title id="t">Restricted legacy CUDA: rule ablation</title><desc id="d">Median wall time (ms) by profile and street. matched-01 · river: dcfr 413.7, cfr+ 433.13; matched-01 · turn: dcfr 638.47, cfr+ 690.19; matched-weighted-01 · river: dcfr 436.85, cfr+ 441.96; matched-weighted-01 · turn: dcfr 620.08, cfr+ 677.21; matched-narrow-01 · river: dcfr 365.21, cfr+ 401.61; matched-narrow-01 · turn: dcfr 533.79, cfr+ 578.98</desc>
+<rect width="920" height="583" fill="#f5f8f7" rx="18"/>
+<g font-family="system-ui,sans-serif" fill="#172b32">
+<text x="32" y="40" font-size="25" font-weight="700">Restricted legacy CUDA: rule ablation</text>
+<text x="32" y="66" font-size="14" fill="#39505a">Median wall time (ms) by profile and street</text>
+<text x="32" y="102" font-size="15" font-weight="700">matched-01 · river</text>
+<text x="32" y="131" font-size="12">dcfr</text>
+<rect x="205" y="119" width="317" height="15" rx="3" fill="#116a67"/>
+<text x="532" y="131" font-size="12">413.7</text>
+<text x="32" y="155" font-size="12">cfr+</text>
+<rect x="205" y="143" width="332" height="15" rx="3" fill="#ac4d23"/>
+<text x="547" y="155" font-size="12">433.1</text>
+<text x="32" y="181" font-size="15" font-weight="700">matched-01 · turn</text>
+<text x="32" y="210" font-size="12">dcfr</text>
+<rect x="205" y="198" width="490" height="15" rx="3" fill="#116a67"/>
+<text x="705" y="210" font-size="12">638.5</text>
+<text x="32" y="234" font-size="12">cfr+</text>
+<rect x="205" y="222" width="530" height="15" rx="3" fill="#ac4d23"/>
+<text x="745" y="234" font-size="12">690.2</text>
+<text x="32" y="260" font-size="15" font-weight="700">matched-weighted-01 · river</text>
+<text x="32" y="289" font-size="12">dcfr</text>
+<rect x="205" y="277" width="335" height="15" rx="3" fill="#116a67"/>
+<text x="550" y="289" font-size="12">436.9</text>
+<text x="32" y="313" font-size="12">cfr+</text>
+<rect x="205" y="301" width="339" height="15" rx="3" fill="#ac4d23"/>
+<text x="554" y="313" font-size="12">442</text>
+<text x="32" y="339" font-size="15" font-weight="700">matched-weighted-01 · turn</text>
+<text x="32" y="368" font-size="12">dcfr</text>
+<rect x="205" y="356" width="476" height="15" rx="3" fill="#116a67"/>
+<text x="691" y="368" font-size="12">620.1</text>
+<text x="32" y="392" font-size="12">cfr+</text>
+<rect x="205" y="380" width="520" height="15" rx="3" fill="#ac4d23"/>
+<text x="735" y="392" font-size="12">677.2</text>
+<text x="32" y="418" font-size="15" font-weight="700">matched-narrow-01 · river</text>
+<text x="32" y="447" font-size="12">dcfr</text>
+<rect x="205" y="435" width="280" height="15" rx="3" fill="#116a67"/>
+<text x="495" y="447" font-size="12">365.2</text>
+<text x="32" y="471" font-size="12">cfr+</text>
+<rect x="205" y="459" width="308" height="15" rx="3" fill="#ac4d23"/>
+<text x="523" y="471" font-size="12">401.6</text>
+<text x="32" y="497" font-size="15" font-weight="700">matched-narrow-01 · turn</text>
+<text x="32" y="526" font-size="12">dcfr</text>
+<rect x="205" y="514" width="409" height="15" rx="3" fill="#116a67"/>
+<text x="624" y="526" font-size="12">533.8</text>
+<text x="32" y="550" font-size="12">cfr+</text>
+<rect x="205" y="538" width="444" height="15" rx="3" fill="#ac4d23"/>
+<text x="659" y="550" font-size="12">579</text>
+</g></svg>

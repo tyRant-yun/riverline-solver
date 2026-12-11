@@ -1,0 +1,78 @@
+// Adapted from Riverline independent driver-audit.ptx (5c75baa), not legacy solver code.
+.version 7.0
+.target sm_50
+.address_size 64
+
+.visible .entry audit_terminal_batch(
+    .param .u64 hmask, .param .u64 hrank, .param .u32 nh,
+    .param .u64 vmask, .param .u64 vrank, .param .u64 vweight, .param .u32 nv,
+    .param .u32 fold_sign, .param .u64 output
+) {
+    .reg .pred %p<5>;
+    .reg .b32 %r<16>;
+    .reg .b64 %x<13>;
+    .reg .f32 %f<4>;
+    ld.param.u64 %x1, [hmask];
+    ld.param.u64 %x2, [hrank];
+    ld.param.u32 %r1, [nh];
+    ld.param.u64 %x3, [vmask];
+    ld.param.u64 %x4, [vrank];
+    ld.param.u64 %x5, [vweight];
+    ld.param.u32 %r2, [nv];
+    ld.param.u32 %r3, [fold_sign];
+    ld.param.u64 %x6, [output];
+    mov.u32 %r4, %ctaid.x;
+    mov.u32 %r5, %tid.x;
+    mov.u32 %r6, %ntid.x;
+    mad.lo.u32 %r7, %r4, %r6, %r5;
+    setp.ge.u32 %p1, %r7, %r1;
+    @%p1 bra DONE;
+    // Each y workgroup reads a distinct immutable reach row and
+    // writes one disjoint public-history row. No hand-pair matrix.
+    mov.u32 %r11, %ctaid.y;
+    mul.lo.u32 %r12, %r11, %r2;
+    mul.wide.u32 %x12, %r12, 4;
+    add.u64 %x5, %x5, %x12;
+    mad.lo.u32 %r13, %r11, %r1, %r7;
+    mul.wide.u32 %x7, %r7, 8;
+    add.u64 %x8, %x1, %x7;
+    ld.global.u64 %x9, [%x8];
+    mul.wide.u32 %x7, %r7, 4;
+    add.u64 %x8, %x2, %x7;
+    ld.global.u32 %r8, [%x8];
+    mov.f32 %f1, 0f00000000;
+    mov.f32 %f2, 0f00000000;
+    mov.u32 %r9, 0;
+LOOP:
+    setp.ge.u32 %p1, %r9, %r2;
+    @%p1 bra WRITE;
+    mul.wide.u32 %x7, %r9, 8;
+    add.u64 %x8, %x3, %x7;
+    ld.global.u64 %x10, [%x8];
+    and.b64 %x11, %x9, %x10;
+    setp.ne.u64 %p2, %x11, 0;
+    @%p2 bra NEXT;
+    mul.wide.u32 %x7, %r9, 4;
+    add.u64 %x8, %x5, %x7;
+    ld.global.f32 %f3, [%x8];
+    add.f32 %f1, %f1, %f3;
+    add.u64 %x8, %x4, %x7;
+    ld.global.u32 %r10, [%x8];
+    setp.gt.u32 %p3, %r8, %r10;
+    setp.lt.u32 %p4, %r8, %r10;
+    @%p3 add.f32 %f2, %f2, %f3;
+    @%p4 sub.f32 %f2, %f2, %f3;
+NEXT:
+    add.u32 %r9, %r9, 1;
+    bra LOOP;
+WRITE:
+    cvt.rn.f32.s32 %f3, %r3;
+    mul.f32 %f3, %f1, %f3;
+    mul.wide.u32 %x7, %r13, 12;
+    add.u64 %x8, %x6, %x7;
+    st.global.f32 [%x8], %f1;
+    st.global.f32 [%x8+4], %f2;
+    st.global.f32 [%x8+8], %f3;
+DONE:
+    ret;
+}

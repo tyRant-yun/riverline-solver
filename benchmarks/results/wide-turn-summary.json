@@ -1,0 +1,40 @@
+{
+  "cfr-plus": {
+    "code": 2,
+    "ms": 81050,
+    "counts": [
+      576,
+      407
+    ],
+    "cap": 1073741824,
+    "bytes": 0,
+    "final_cbb": 4.935557863104685,
+    "rounds": 220
+  },
+  "dcfr": {
+    "code": 0,
+    "ms": 68222,
+    "counts": [
+      576,
+      407
+    ],
+    "cap": 1073741824,
+    "bytes": 138638748,
+    "final_cbb": 1.9975773135002166,
+    "rounds": 180,
+    "snapshot_sha256": "c7df4f2dc7b18ba299c2886c5d3657486d57cace1484bbf2c8c165949175f29c"
+  },
+  "dcfr-focus": {
+    "code": 0,
+    "ms": 47375,
+    "counts": [
+      576,
+      407
+    ],
+    "cap": 1073741824,
+    "bytes": 138638748,
+    "final_cbb": 1.9975773135002166,
+    "rounds": 180,
+    "snapshot_sha256": "c7df4f2dc7b18ba299c2886c5d3657486d57cace1484bbf2c8c165949175f29c"
+  }
+}

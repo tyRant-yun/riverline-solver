@@ -1,0 +1,28 @@
+[package]
+name = "riverline-river-cpu"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+path = "lib.rs"
+
+[[bin]]
+name = "river-example"
+path = "example.rs"
+
+[[bin]]
+name = "river-export"
+path = "export.rs"
+
+[[bin]]
+name = "turn-export"
+path = "turn_export.rs"
+
+[[bin]]
+name = "flop-export"
+path = "flop_export.rs"
+
+[[bin]]
+name = "riverline-independent"
+path = "independent_cli.rs"

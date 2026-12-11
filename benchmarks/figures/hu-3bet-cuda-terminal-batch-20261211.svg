@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="267" viewBox="0 0 920 267" role="img" aria-labelledby="t d">
+<title id="t">Wide HU 3-bet river: terminal CUDA microbenchmark</title><desc id="d">Median device span (ms) · 8 rows/seat · no whole-tree training. Seat 0: serial 0.245664, batch 0.030752; Seat 1: serial 0.364928, batch 0.049024</desc>
+<rect width="920" height="267" fill="#f5f8f7" rx="18"/>
+<g font-family="system-ui,sans-serif" fill="#172b32">
+<text x="32" y="40" font-size="25" font-weight="700">Wide HU 3-bet river: terminal CUDA microbenchmark</text>
+<text x="32" y="66" font-size="14" fill="#39505a">Median device span (ms) · 8 rows/seat · no whole-tree training</text>
+<text x="32" y="102" font-size="15" font-weight="700">Seat 0</text>
+<text x="32" y="131" font-size="12">serial</text>
+<rect x="205" y="119" width="356" height="15" rx="3" fill="#116a67"/>
+<text x="571" y="131" font-size="12">0.2457</text>
+<text x="32" y="155" font-size="12">batch</text>
+<rect x="205" y="143" width="44" height="15" rx="3" fill="#ac4d23"/>
+<text x="259" y="155" font-size="12">0.03075</text>
+<text x="32" y="181" font-size="15" font-weight="700">Seat 1</text>
+<text x="32" y="210" font-size="12">serial</text>
+<rect x="205" y="198" width="530" height="15" rx="3" fill="#116a67"/>
+<text x="745" y="210" font-size="12">0.3649</text>
+<text x="32" y="234" font-size="12">batch</text>
+<rect x="205" y="222" width="71" height="15" rx="3" fill="#ac4d23"/>
+<text x="286" y="234" font-size="12">0.04902</text>
+</g></svg>

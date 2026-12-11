@@ -1,0 +1,87 @@
+{
+  "version": 1,
+  "river": {
+    "board": [
+      "2c",
+      "7d",
+      "Jh",
+      "9s",
+      "4c"
+    ],
+    "ranges": [
+      {
+        "AcAd": 1,
+        "QcQd": 1,
+        "3s3h": 0
+      },
+      {
+        "KcKd": 1
+      }
+    ],
+    "pot": 200,
+    "stack": 100,
+    "bet": 100,
+    "bet_probability": {
+      "AcAd": "1/2",
+      "QcQd": 1
+    },
+    "call_probability": {
+      "KcKd": "1/2"
+    }
+  },
+  "turn": {
+    "board": [
+      "8s",
+      "7h",
+      "2d",
+      "6c"
+    ],
+    "ranges": [
+      {
+        "AcAd": 1,
+        "AhAs": "1/2"
+      },
+      {
+        "AcKc": "1/4",
+        "QsJs": "3/4"
+      }
+    ]
+  },
+  "heavy": {
+    "boards": [
+      "8s7h2d",
+      "8s7h2d6c",
+      "QsQd4c",
+      "QsQd4c2s",
+      "Ts9s8s",
+      "Ts9s8s2h"
+    ],
+    "pot": 200,
+    "stack": 2000,
+    "opening_bets_percent_pot": [
+      50,
+      100
+    ],
+    "raise_increment_percent_after_call": [
+      50,
+      100
+    ],
+    "max_raises_per_street": 2,
+    "chip_unit_centibb": 1,
+    "minimum_open_centibb": 100,
+    "range_recipe": "All board-disjoint physical combos. Both seats weight 1 on flop. On turn OOP weight 1; IP pocket pairs weight 1, other combos 1/4.",
+    "seed": 0,
+    "suit_isomorphism": false,
+    "compression": false
+  },
+  "quality_centibb": [
+    "1",
+    "1/2",
+    "1/10"
+  ],
+  "historical_sha256": {
+    "river": "2a312690d15bd33874cb58f77dbbc7bec682a8eadedc7b8916628d34150d558f",
+    "turn": "4a56404fbb3ab4080d0b144995767c20f5ccf8c6ecb96a67cd6617a0781257b9",
+    "comparison": "c37c4ffd27c11106742f06151e40d65f790a2eb93a74aa809d84866335b96731"
+  }
+}
