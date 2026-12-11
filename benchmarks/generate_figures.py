@@ -15,7 +15,7 @@ def esc(v):
     return html.escape(str(v))
 
 
-def svg(name, title, subtitle, groups, scale="linear"):
+def svg(name, title, subtitle, groups, scale="linear", independent_scales=False, missing="not observed"):
     """Groups are (label, [(value, series)]); missing observations use None."""
     vals = [v for _, group in groups for v, _ in group if v is not None]
     ceiling = max(vals)
@@ -25,21 +25,22 @@ def svg(name, title, subtitle, groups, scale="linear"):
     height = 109 + sum(31 + 24 * len(g) for _, g in groups)
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="920" height="{height}" viewBox="0 0 920 {height}" role="img" aria-labelledby="t d">',
            f'<title id="t">{esc(title)}</title><desc id="d">{esc(subtitle)}. ' +
-           esc("; ".join(f"{label}: " + ", ".join(f"{series} {v:.6g}" if v is not None else f"{series} not available" for v, series in g) for label, g in groups)) + "</desc>",
+           esc("; ".join(f"{label}: " + ", ".join(f"{series} {v:.6g}" if v is not None else f"{series} {missing if missing != 'not observed' else 'not available'}" for v, series in g) for label, g in groups)) + "</desc>",
            f'<rect width="920" height="{height}" fill="#f5f8f7" rx="18"/>',
            '<g font-family="system-ui,sans-serif" fill="#172b32">',
            f'<text x="32" y="40" font-size="25" font-weight="700">{esc(title)}</text>',
            f'<text x="32" y="66" font-size="14" fill="#39505a">{esc(subtitle)}</text>']
     y = 102
     for label, group in groups:
+        group_ceiling = max(v for v, _ in group if v is not None) if independent_scales else ceiling
         out.append(f'<text x="32" y="{y}" font-size="15" font-weight="700">{esc(label)}</text>')
         y += 17
         for i, (v, series) in enumerate(group):
             out.append(f'<text x="32" y="{y + 12}" font-size="12">{esc(series)}</text>')
             if v is None:
-                width, value = 0, "not observed"
+                width, value = 0, missing
             else:
-                width = (max(4, int(530 * v / ceiling)) if scale == "linear" else
+                width = (max(4, int(530 * v / group_ceiling)) if scale == "linear" else
                          4 + int(526 * math.log(v / low) / math.log(ceiling / low)))
                 value = f"{v:,.4g}"
                 out.append(f'<rect x="205" y="{y}" width="{width}" height="15" rx="3" fill="{COLORS[i % len(COLORS)]}"/>')
@@ -84,6 +85,87 @@ def read_csv(name):
 
 def read_json(name):
     return json.loads((HERE / "results" / (name + ".json")).read_text(encoding="utf-8"))
+
+
+def elapsed_turn_chart(observations, zh):
+    name = "wide-turn-time-quality" + (".zh-CN" if zh else "")
+    title = "宽范围转牌：单位时间能降到多少可剥削度？" if zh else "Wide turn: time to solution quality"
+    note = "576 × 407 组合 · 仅训练时间 · 越低越好" if zh else "576 × 407 combinations · training only · lower is better"
+    axis = "累计训练（秒）" if zh else "Cumulative training time (s)"
+    quality = "Half-NashConv / 根底池（%） · 对数刻度" if zh else "Half-NashConv / root pot (%) · log scale"
+    label = "0.1% 目标" if zh else "0.1% target"
+    alt = ("CFR+ 未达 0.1%，两条 DCFR 实验路径均达标。"
+           if zh else "CFR+ missed the 0.1% target; both experimental DCFR paths met it.")
+    styles = [
+        ("cfr-plus", "CFR+", "#a44c24", ""),
+        ("dcfr", "DCFR", "#4f62a1", "10 5"),
+        ("dcfr-focus", "DCFR · 仅遍历行动方" if zh else "DCFR · active-seat traversal", "#116a67", "2 4"),
+    ]
+    # The matched turn request has a 20 bb (2,000 cbb) root pot.
+    points = {rule: [(float(r["train_ms"]) / 1000, float(r["half_nashconv_cbb"]) / 20)
+                     for r in observations if r["rule"] == rule] for rule, *_ in styles}
+    xmax = 20 * math.ceil(max(x for series in points.values() for x, _ in series) / 20)
+    x = lambda t: 76 + 618 * t / xmax
+    y = lambda q: 293 - 190 * (math.log10(q) + 1.1) / 2.1
+    out = [
+        '<svg xmlns="http://www.w3.org/2000/svg" width="760" height="422" viewBox="0 0 760 422" role="img" aria-labelledby="t d">',
+        f'<title id="t">{esc(title)}</title><desc id="d">{esc(note)}. {esc(alt)}</desc>',
+        '<rect width="760" height="422" fill="#f5f8f7" rx="16"/>',
+        '<g font-family="system-ui, Noto Sans CJK SC, Microsoft YaHei, sans-serif" fill="#172b32">',
+        f'<text x="28" y="35" font-size="23" font-weight="700">{esc(title)}</text>',
+        f'<text x="28" y="61" font-size="14">{esc(note)}</text>',
+        f'<text x="76" y="86" font-size="13">{esc(quality)}</text>',
+    ]
+    for value in (0.1, 0.3, 1, 3, 10):
+        v = y(value)
+        stroke = 'stroke="#6b452e" stroke-width="1.7" stroke-dasharray="6 5"' if value == .1 else 'stroke="#c3d2d0"'
+        out.extend([f'<path d="M76 {v:.2f} H694" {stroke}/>',
+                    f'<text x="64" y="{v+4:.2f}" text-anchor="end" font-size="12">{value:g}</text>'])
+    baseline = y(0.1)
+    out.append(f'<text x="690" y="{baseline-7:.2f}" text-anchor="end" font-size="13">{esc(label)}</text>')
+    for step in range(0, xmax + 1, 20):
+        u = x(step)
+        out.append(f'<text x="{u:.2f}" y="321" text-anchor="middle" font-size="12">{step}</text>')
+    out.append(f'<text x="385" y="342" text-anchor="middle" font-size="13">{esc(axis)}</text>')
+    for i, (rule, series_label, color, dash) in enumerate(styles):
+        path = " ".join(f"{x(t):.2f},{y(q):.2f}" for t, q in points[rule])
+        l = (76, 230, 373)[i]
+        stroke = f'stroke="{color}" stroke-width="2.4"' + (f' stroke-dasharray="{dash}"' if dash else "")
+        out.extend([
+            f'<polyline points="{path}" {stroke} fill="none" stroke-linecap="round"/>',
+            *[f'<circle cx="{x(t):.2f}" cy="{y(q):.2f}" r="2.6" fill="{color}"/>' for t, q in points[rule]],
+            f'<path d="M{l} 379 h28" {stroke}/>',
+            f'<text x="{l+37}" y="384" font-size="14">{esc(series_label)}</text>',
+        ])
+    return name, "\n".join(out + ["</g></svg>", ""])
+
+
+def localized_atlas(observations, summary):
+    srp = read_json("srp-capacity-summary")
+    for zh in (False, True):
+        suffix = ".zh-CN" if zh else ""
+        yield elapsed_turn_chart(observations, zh)
+        labels = ("全开", "BB 先过牌") if zh else ("Full tree", "BB first check")
+        yield svg("srp-capacity" + suffix,
+                  "三街单加注底池：两种下注树有多大？" if zh else "Three-street SRP: how large is the tree?",
+                  "各组单独缩放 · 730 × 1,004 组合 · 只计结构，未完成求解" if zh else
+                  "Scale resets per group · 730 × 1,004 combos · census, not a completed solve",
+                  [(label, [(srp[key][metric] / 10**6, name)
+                            for key, name in zip(("full", "bb_check"), labels)])
+                   for metric, label in zip(("public_nodes", "live_action_cells"),
+                                            ("公共节点（百万）", "合法策略单元（百万）") if zh else
+                                            ("Public nodes (millions)", "Live action cells (millions)"))],
+                  independent_scales=True)
+        yield svg("wide-turn-artifact" + suffix,
+                  "宽转牌：写出候选档的文件大小" if zh else "Wide turn: saved candidate size",
+                  "十进制 MB · 未达标不写文件 · 相同 TSV，不含产品存档" if zh else
+                  "Decimal MB · no file when target is missed · identical TSV, not a product archive",
+                  [("最终文件（MB）" if zh else "Final file (MB)",
+                    [(None if summary[key]["code"] else summary[key]["bytes"] / 10**6, name)
+                     for key, name in zip(("cfr-plus", "dcfr", "dcfr-focus"),
+                                          ("CFR+", "DCFR", "DCFR · 行动方") if zh else
+                                          ("CFR+", "DCFR", "DCFR · active seat"))])],
+                  missing="未生成" if zh else "not emitted")
 
 
 def chart_data():
@@ -158,6 +240,9 @@ def chart_data():
               "Seconds | sequential engineering runs | independent Python replay excluded",
               [("Native start to saved candidate",[(summary[rule]["ms"]/1000,rule) for rule in ("dcfr","dcfr-focus")]),
                ("Training up to 180 rounds",[(max(float(r["train_ms"]) for r in observations if r["rule"]==rule)/1000,rule) for rule in ("dcfr","dcfr-focus")])])
+
+
+    yield from localized_atlas(observations, summary)
 
 
 def main():

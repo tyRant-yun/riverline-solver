@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="422" viewBox="0 0 760 422" role="img" aria-labelledby="t d">
+<title id="t">宽范围转牌：单位时间能降到多少可剥削度？</title><desc id="d">576 × 407 组合 · 仅训练时间 · 越低越好. CFR+ 未达 0.1%，两条 DCFR 实验路径均达标。</desc>
+<rect width="760" height="422" fill="#f5f8f7" rx="16"/>
+<g font-family="system-ui, Noto Sans CJK SC, Microsoft YaHei, sans-serif" fill="#172b32">
+<text x="28" y="35" font-size="23" font-weight="700">宽范围转牌：单位时间能降到多少可剥削度？</text>
+<text x="28" y="61" font-size="14">576 × 407 组合 · 仅训练时间 · 越低越好</text>
+<text x="76" y="86" font-size="13">Half-NashConv / 根底池（%） · 对数刻度</text>
+<path d="M76 283.95 H694" stroke="#6b452e" stroke-width="1.7" stroke-dasharray="6 5"/>
+<text x="64" y="287.95" text-anchor="end" font-size="12">0.1</text>
+<path d="M76 240.78 H694" stroke="#c3d2d0"/>
+<text x="64" y="244.78" text-anchor="end" font-size="12">0.3</text>
+<path d="M76 193.48 H694" stroke="#c3d2d0"/>
+<text x="64" y="197.48" text-anchor="end" font-size="12">1</text>
+<path d="M76 150.31 H694" stroke="#c3d2d0"/>
+<text x="64" y="154.31" text-anchor="end" font-size="12">3</text>
+<path d="M76 103.00 H694" stroke="#c3d2d0"/>
+<text x="64" y="107.00" text-anchor="end" font-size="12">10</text>
+<text x="690" y="276.95" text-anchor="end" font-size="13">0.1% 目标</text>
+<text x="76.00" y="321" text-anchor="middle" font-size="12">0</text>
+<text x="230.50" y="321" text-anchor="middle" font-size="12">20</text>
+<text x="385.00" y="321" text-anchor="middle" font-size="12">40</text>
+<text x="539.50" y="321" text-anchor="middle" font-size="12">60</text>
+<text x="694.00" y="321" text-anchor="middle" font-size="12">80</text>
+<text x="385" y="342" text-anchor="middle" font-size="13">累计训练（秒）</text>
+<polyline points="136.03,109.84 193.37,144.27 249.30,167.24 301.25,185.71 353.12,199.93 404.49,211.51 454.91,220.86 505.48,229.09 556.22,236.30 606.03,242.66 657.21,248.46" stroke="#a44c24" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+<circle cx="136.03" cy="109.84" r="2.6" fill="#a44c24"/>
+<circle cx="193.37" cy="144.27" r="2.6" fill="#a44c24"/>
+<circle cx="249.30" cy="167.24" r="2.6" fill="#a44c24"/>
+<circle cx="301.25" cy="185.71" r="2.6" fill="#a44c24"/>
+<circle cx="353.12" cy="199.93" r="2.6" fill="#a44c24"/>
+<circle cx="404.49" cy="211.51" r="2.6" fill="#a44c24"/>
+<circle cx="454.91" cy="220.86" r="2.6" fill="#a44c24"/>
+<circle cx="505.48" cy="229.09" r="2.6" fill="#a44c24"/>
+<circle cx="556.22" cy="236.30" r="2.6" fill="#a44c24"/>
+<circle cx="606.03" cy="242.66" r="2.6" fill="#a44c24"/>
+<circle cx="657.21" cy="248.46" r="2.6" fill="#a44c24"/>
+<path d="M76 379 h28" stroke="#a44c24" stroke-width="2.4"/>
+<text x="113" y="384" font-size="14">CFR+</text>
+<polyline points="133.47,120.24 191.19,174.89 246.22,209.00 300.15,230.24 353.37,244.50 405.40,255.93 456.36,266.77 507.16,275.96 558.50,284.00" stroke="#4f62a1" stroke-width="2.4" stroke-dasharray="10 5" fill="none" stroke-linecap="round"/>
+<circle cx="133.47" cy="120.24" r="2.6" fill="#4f62a1"/>
+<circle cx="191.19" cy="174.89" r="2.6" fill="#4f62a1"/>
+<circle cx="246.22" cy="209.00" r="2.6" fill="#4f62a1"/>
+<circle cx="300.15" cy="230.24" r="2.6" fill="#4f62a1"/>
+<circle cx="353.37" cy="244.50" r="2.6" fill="#4f62a1"/>
+<circle cx="405.40" cy="255.93" r="2.6" fill="#4f62a1"/>
+<circle cx="456.36" cy="266.77" r="2.6" fill="#4f62a1"/>
+<circle cx="507.16" cy="275.96" r="2.6" fill="#4f62a1"/>
+<circle cx="558.50" cy="284.00" r="2.6" fill="#4f62a1"/>
+<path d="M230 379 h28" stroke="#4f62a1" stroke-width="2.4" stroke-dasharray="10 5"/>
+<text x="267" y="384" font-size="14">DCFR</text>
+<polyline points="114.20,120.24 151.78,174.89 188.26,209.00 224.12,230.24 259.62,244.50 294.60,255.93 328.97,266.77 362.44,275.96 396.65,284.00" stroke="#116a67" stroke-width="2.4" stroke-dasharray="2 4" fill="none" stroke-linecap="round"/>
+<circle cx="114.20" cy="120.24" r="2.6" fill="#116a67"/>
+<circle cx="151.78" cy="174.89" r="2.6" fill="#116a67"/>
+<circle cx="188.26" cy="209.00" r="2.6" fill="#116a67"/>
+<circle cx="224.12" cy="230.24" r="2.6" fill="#116a67"/>
+<circle cx="259.62" cy="244.50" r="2.6" fill="#116a67"/>
+<circle cx="294.60" cy="255.93" r="2.6" fill="#116a67"/>
+<circle cx="328.97" cy="266.77" r="2.6" fill="#116a67"/>
+<circle cx="362.44" cy="275.96" r="2.6" fill="#116a67"/>
+<circle cx="396.65" cy="284.00" r="2.6" fill="#116a67"/>
+<path d="M373 379 h28" stroke="#116a67" stroke-width="2.4" stroke-dasharray="2 4"/>
+<text x="410" y="384" font-size="14">DCFR · 仅遍历行动方</text>
+</g></svg>

@@ -1,0 +1,24 @@
+{
+  "case": "HU single-raised pot, OOP BB vs IP SB; see SRP-DEPTH-WIDTH-ACCEPTANCE.md",
+  "support": [
+    730,
+    1004
+  ],
+  "target_cbb": 0.5,
+  "full": {
+    "public_nodes": 4929966,
+    "live_action_cells": 3777210348,
+    "legacy_compressed_estimate_gib": 15.97,
+    "status": "refused_at_2_and_3_GiB"
+  },
+  "bb_check": {
+    "public_nodes": 857466,
+    "live_action_cells": 596208852,
+    "legacy_compressed_estimate_gib": 2.75,
+    "legacy_3_gib_wall_seconds": 123.152,
+    "legacy_sampled_peak_private_commit_bytes": 2962112512,
+    "legacy_final_audit_cbb": 62.387074,
+    "legacy_final_audit_round": 20,
+    "status": "preflight_pass_then_timeout_without_archive"
+  }
+}

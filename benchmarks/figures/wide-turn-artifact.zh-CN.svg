@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="212" viewBox="0 0 920 212" role="img" aria-labelledby="t d">
+<title id="t">宽转牌：写出候选档的文件大小</title><desc id="d">十进制 MB · 未达标不写文件 · 相同 TSV，不含产品存档. 最终文件（MB）: CFR+ 未生成, DCFR 138.639, DCFR · 行动方 138.639</desc>
+<rect width="920" height="212" fill="#f5f8f7" rx="18"/>
+<g font-family="system-ui,sans-serif" fill="#172b32">
+<text x="32" y="40" font-size="25" font-weight="700">宽转牌：写出候选档的文件大小</text>
+<text x="32" y="66" font-size="14" fill="#39505a">十进制 MB · 未达标不写文件 · 相同 TSV，不含产品存档</text>
+<text x="32" y="102" font-size="15" font-weight="700">最终文件（MB）</text>
+<text x="32" y="131" font-size="12">CFR+</text>
+<text x="215" y="131" font-size="12">未生成</text>
+<text x="32" y="155" font-size="12">DCFR</text>
+<rect x="205" y="143" width="530" height="15" rx="3" fill="#ac4d23"/>
+<text x="745" y="155" font-size="12">138.6</text>
+<text x="32" y="179" font-size="12">DCFR · 行动方</text>
+<rect x="205" y="167" width="530" height="15" rx="3" fill="#4f62a1"/>
+<text x="745" y="179" font-size="12">138.6</text>
+</g></svg>

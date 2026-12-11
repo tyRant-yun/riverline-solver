@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="267" viewBox="0 0 920 267" role="img" aria-labelledby="t d">
+<title id="t">三街单加注底池：两种下注树有多大？</title><desc id="d">各组单独缩放 · 730 × 1,004 组合 · 只计结构，未完成求解. 公共节点（百万）: 全开 4.92997, BB 先过牌 0.857466; 合法策略单元（百万）: 全开 3777.21, BB 先过牌 596.209</desc>
+<rect width="920" height="267" fill="#f5f8f7" rx="18"/>
+<g font-family="system-ui,sans-serif" fill="#172b32">
+<text x="32" y="40" font-size="25" font-weight="700">三街单加注底池：两种下注树有多大？</text>
+<text x="32" y="66" font-size="14" fill="#39505a">各组单独缩放 · 730 × 1,004 组合 · 只计结构，未完成求解</text>
+<text x="32" y="102" font-size="15" font-weight="700">公共节点（百万）</text>
+<text x="32" y="131" font-size="12">全开</text>
+<rect x="205" y="119" width="530" height="15" rx="3" fill="#116a67"/>
+<text x="745" y="131" font-size="12">4.93</text>
+<text x="32" y="155" font-size="12">BB 先过牌</text>
+<rect x="205" y="143" width="92" height="15" rx="3" fill="#ac4d23"/>
+<text x="307" y="155" font-size="12">0.8575</text>
+<text x="32" y="181" font-size="15" font-weight="700">合法策略单元（百万）</text>
+<text x="32" y="210" font-size="12">全开</text>
+<rect x="205" y="198" width="530" height="15" rx="3" fill="#116a67"/>
+<text x="745" y="210" font-size="12">3,777</text>
+<text x="32" y="234" font-size="12">BB 先过牌</text>
+<rect x="205" y="222" width="83" height="15" rx="3" fill="#ac4d23"/>
+<text x="298" y="234" font-size="12">596.2</text>
+</g></svg>
