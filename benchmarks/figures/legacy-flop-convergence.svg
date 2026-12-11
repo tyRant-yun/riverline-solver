@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="920" height="400" viewBox="0 0 920 400" role="img" aria-labelledby="t d">
-<title id="t">Legacy flop: convergence</title><desc id="d">Half-NashConv / root pot (%) · log scale. Raw values in the linked CSV.</desc>
+<title id="t">postflop-solver reference flop: convergence</title><desc id="d">Half-NashConv / root pot (%) · log scale. Raw values in the linked CSV.</desc>
 <rect width="920" height="400" fill="#f5f8f7" rx="18"/>
 <g font-family="system-ui,sans-serif" fill="#172b32">
-<text x="32" y="40" font-size="25" font-weight="700">Legacy flop: convergence</text>
+<text x="32" y="40" font-size="25" font-weight="700">postflop-solver reference flop: convergence</text>
 <text x="32" y="65" font-size="14">Half-NashConv / root pot (%) · log scale</text>
 <path d="M104 320.00 H869" stroke="#c3d2d0"/>
 <text x="94" y="324.00" text-anchor="end" font-size="12">0.009803</text>

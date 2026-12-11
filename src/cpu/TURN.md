@@ -1,5 +1,7 @@
 # HU turn chance reference
 
+> [CPU code map](README.md) · [Benchmark identities](../../benchmarks/BASELINES.md) · [Guarded wide-turn DCFR trials](#full-two-street-turn-trial-on-576--407-intact-combinations). “Old” CPU rows mean the historical Riverline build using `b-inary/postflop-solver`. Earlier measurements retain their original scope and build IDs.
+
 `turn::checkdown` is a small exact-enumeration CPU reference with f64 range weights. It does not solve turn betting. Condition on an observed public line by supplying each player's original hand weight multiplied by that player's reach along that line; the board and action observations then remove incompatible private deals before normalization.
 
 There are 48 publicly possible rivers, but each legal private deal admits 44. A river's probability is compatible pair mass for that card divided by 44 times total legal pair mass. A blocked public candidate has probability zero and no equity. The weighted average of each river's equity equals root checkdown equity. For a pot P the zero-sum centered OOP payoff is P times (equity - 1/2).

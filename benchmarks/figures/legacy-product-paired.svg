@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="920" height="425" viewBox="0 0 920 425" role="img" aria-labelledby="t d">
-<title id="t">Legacy family: paired product path</title><desc id="d">Seconds per trial · save vs reopened root · no fabricated times for failed queries. legacy / replicate 1 / exit 1: Save or stop 120.297, Reopened root not available; review / replicate 1 / exit 0: Save or stop 118.152, Reopened root 120.259; review / replicate 2 / exit 0: Save or stop 107.193, Reopened root 109.411; legacy / replicate 2 / exit 0: Save or stop 109.799, Reopened root 112.04</desc>
+<title id="t">Historical Riverline: paired product path</title><desc id="d">Seconds per trial · save vs reopened root · no fabricated times for failed queries. legacy / replicate 1 / exit 1: Save or stop 120.297, Reopened root not available; review / replicate 1 / exit 0: Save or stop 118.152, Reopened root 120.259; review / replicate 2 / exit 0: Save or stop 107.193, Reopened root 109.411; legacy / replicate 2 / exit 0: Save or stop 109.799, Reopened root 112.04</desc>
 <rect width="920" height="425" fill="#f5f8f7" rx="18"/>
 <g font-family="system-ui,sans-serif" fill="#172b32">
-<text x="32" y="40" font-size="25" font-weight="700">Legacy family: paired product path</text>
+<text x="32" y="40" font-size="25" font-weight="700">Historical Riverline: paired product path</text>
 <text x="32" y="66" font-size="14" fill="#39505a">Seconds per trial · save vs reopened root · no fabricated times for failed queries</text>
 <text x="32" y="102" font-size="15" font-weight="700">legacy / replicate 1 / exit 1</text>
 <text x="32" y="131" font-size="12">Save or stop</text>

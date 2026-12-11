@@ -1,5 +1,7 @@
 # River terminal audit
 
+> [Documentation map](../docs/README.md) · [Benchmark identities](../benchmarks/BASELINES.md). An older CUDA variant, the upstream-based CPU reference, and these independent GPU experiments are separate series.
+
 Run from the repository root in PowerShell. The experiment accepts only its built-in legal synthetic river fixtures. Cards 0 through 4 form the board. Each hero row returns compatible opponent reach mass, unnormalized showdown value (+1/0/-1), and unnormalized fold value (+1 or -1 per unit of mass). Hero reach does not enter these counterfactual sums. Ranks are synthetic. This stage does not implement a hand evaluator, betting tree or solver EV.
 
 ## CPU acceptance on the task machine

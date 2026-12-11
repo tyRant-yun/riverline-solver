@@ -174,12 +174,12 @@ def chart_data():
         ("update-times", "Iteration update time (ms) · audits excluded", "update_ms", 1, False),
     ]:
         name = "legacy-flop-" + suffix
-        yield curve(name, "Legacy flop: " + suffix.replace("-", " "), label,
+        yield curve(name, "postflop-solver reference flop: " + suffix.replace("-", " "), label,
                     [(int(r["iteration"]), float(r[column]) * multiplier) for r in read_csv(name)], log)
 
     name = "legacy-product-paired"
     raw = [json.loads(line) for line in (HERE / "results" / (name + ".jsonl")).read_text(encoding="utf-8").splitlines()]
-    yield svg(name, "Legacy family: paired product path",
+    yield svg(name, "Historical Riverline: paired product path",
               "Seconds per trial · save vs reopened root · no fabricated times for failed queries",
               [(f'{r["name"]} / replicate {r["rep"]} / exit {r["code"]}',
                 [(r["save_wall_ms"]/1000, "Save or stop"), (r.get("reopened_wall_ms", 0)/1000 or None, "Reopened root")])
@@ -190,7 +190,7 @@ def chart_data():
     yield svg(name, "Six-node river: fresh-process paired pilot",
               "Median milliseconds · 7 pairs per target · external audit excluded",
               [(f"{target} cbb · {label}", [(median(float(r[column]) for r in raw
-                if r["target_cbb"] == target and r["implementation"] == side), side)
+                if r["target_cbb"] == target and r["implementation"] == side), ("postflop-solver" if side == "old" else "Independent Rust"))
                 for side in ("old", "new")])
                for target in ("0.2", "0.5") for label, column in
                (("solve + artifact", "solve_artifact_ms"), ("first usable root", "usable_root_ms"))])
@@ -200,16 +200,16 @@ def chart_data():
     groups = []
     for mode in dict.fromkeys(row["comparison_mode"] for row in raw):
         group = [r for r in raw if r["comparison_mode"] == mode]
-        groups.append((mode, [(median(float(r["rounds"]) for r in group if r["implementation"] == side), side)
+        groups.append((mode, [(median(float(r["rounds"]) for r in group if r["implementation"] == side), ("postflop-solver" if side == "old" else "Independent Rust"))
                               for side in ("old", "new")]))
     yield svg(name, "Six-node river: training-rule ablation",
-              "Median rounds at 0.2 cbb · old holds DCFR fixed · logarithmic bars", groups, "log")
+              "Median rounds at 0.2 cbb · reference holds DCFR fixed · logarithmic bars", groups, "log")
 
     name = "matched-river-memory-20261211"
     peaks = read_json(name)["peaks"]
     yield svg(name, "Six-node river: Windows process memory",
               "Median of seven OS peaks, MiB · solve subprocess only",
-              [(label, [(peaks[side][key] / 2**20, side) for side in ("old", "new")]) for label, key in
+              [(label, [(peaks[side][key] / 2**20, ("postflop-solver" if side == "old" else "Independent Rust")) for side in ("old", "new")]) for label, key in
                (("Working set", "peak_working_set_bytes"), ("Commit charge", "peak_committed_bytes"))])
 
     name = "restricted-cuda-ablation"
