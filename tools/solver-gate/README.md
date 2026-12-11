@@ -1,23 +1,54 @@
 # Solver CI acceptance gate
 
-This workflow only establishes offline correctness of a Solver commit. It runs the
-frozen fixtures, named Rust witnesses, and independent public weighted turn
-oracle. It does not certify wide performance, Windows commit memory, or release
-readiness. The receipt validator is available separately for physical Windows
-evidence; the GitHub job never treats cloud results as such evidence.
+## Context
 
-The normal pull-request job reads `generation_gate.py`, `cloud-lock.json`, and
-the guard unit tests from the checked-out **base commit**, not from the proposed
-revision. A missing or partial trusted guard fails the job. Only the original
-same-repository `ci/solver-gate-bootstrap` PR, based on the exact public commit
-`81f64232a3d99354a5b6b312a77cee13110ff964`, can use its candidate guard when the
-base guard directory does not yet exist. That one-time run proves the proposed
-gate executes, not that main was already enforcing it. After merge the bootstrap
-base SHA does not match, so the fallback is unavailable.
+Riverline compares different solvers and optimizations on frozen games. A successful
+build alone does not show that a proposed change kept the tests, fixtures, weights,
+and independent checks that make those comparisons useful.
 
-This uses the least-privilege `pull_request` event, read-only contents, no passed
-secrets, no persisted Git credentials, a pinned checkout Action, and Rust 1.85.1.
-As with a PR-defined workflow, a change to the workflow itself still needs
-independent maintainer review; a same-named check is not proof that the workflow
-was unchanged. Do not mark the check required before observing a real successful
-run; this change creates no ruleset and alters no GitHub repository settings.
+## Problem
+
+If a pull request can replace both the solver and the acceptance rules used to judge
+it, a green check is weak evidence. Conversely, when a repository first installs a
+gate, the base commit has no trusted copy to run.
+
+## Decision
+
+[Solver correctness](../../.github/workflows/solver-correctness.yml) runs on
+`pull_request` and checks out two revisions:
+
+| Checkout | What it contributes |
+| --- | --- |
+| **Base commit** (`guard-base`) | Reviewed gate program, fixture hashes and named test witnesses, and the gate's own unit tests. A missing, incomplete, or invalid guard fails the normal job. |
+| **Proposed commit** (`candidate`) | Solver sources, tests, fixtures, and benchmark inputs to be checked against the base rules. Candidate changes to the gate do not select the normal run's rules. |
+
+The sole bootstrap exception is the same-repository `ci/solver-gate-bootstrap` PR
+against `81f64232a3d99354a5b6b312a77cee13110ff964`, and only when the base guard
+directory does not exist. That run evaluates the proposed gate to establish it works.
+It is not the ordinary trusted-base procedure. A partially present base guard does
+not qualify; after the bootstrap merge, the original base SHA no longer matches.
+
+The job uses read-only repository contents permissions, no passed secrets, no
+persisted Git credentials, a checkout Action pinned by commit, and Rust 1.85.1.
+This is a test-integrity measure, not a sandbox for arbitrary candidate code. A PR can
+still propose changes to the workflow definition itself; review workflow and gate
+changes explicitly. Check the actual run and selected guard, not just the label
+`solver-correctness`. Adding or observing the workflow does not configure branch
+protection or make it required.
+
+## Evidence
+
+The workflow exercises the gate unit tests; checks frozen fixture hashes; runs the
+named Rust witnesses, locked test suites, benchmark verification, and figure check;
+then independently replays a public weighted turn result and checks that a corrupted
+snapshot is rejected. Open the [workflow runs](https://github.com/tyRant-yun/riverline-solver/actions/workflows/solver-correctness.yml)
+for the checkout SHAs, selected path, and output. Observe a real run before deciding
+whether to require its check.
+
+A cloud pass establishes correctness evidence on the covered fixtures. It does
+**not** establish wide-solve speed, Windows physical-memory limits, installer
+behavior, or release readiness. The separate Windows receipt validator checks the
+internal consistency of supplied matched evidence; it does not collect or
+authenticate that evidence. See the [benchmark protocol](../../benchmarks/HEAD-TO-HEAD.md)
+and [research acceptance notes](../../docs/research/acceptance.md) for the wider
+claims and their evidence requirements.

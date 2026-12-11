@@ -1,6 +1,8 @@
-# 公开实现阅读记录
+<a name="公开实现阅读记录"></a>
 
-2026-12-10 通过公开仓库固定提交读取以下模块。每行最后一列给出可推翻设计假设的本项目实验。
+# 外部实现观察、设计决策与验证记录
+
+2026-12-10 从公开仓库的固定提交读取以下模块。观察只适用于列出的版本和材料；最后两列区分 Riverline 的设计选择与能推翻该选择的验证。发行说明不是对私有代码的源码审阅。
 
 |项目与版本|阅读模块|观察|Riverline 决策|验证|
 |---|---|---|---|---|
@@ -10,4 +12,4 @@
 |TexasSolver 00f4f16|[PCfrSolver.cpp](https://github.com/bupticybee/TexasSolver/blob/00f4f16d1c11af53d3b32d04f27432616d50cdde/src/solver/PCfrSolver.cpp)|公共树配双方私牌范围，各方分别形成 reach 向量。|以板面合法 combo 列定义本地行索引。|非对称范围换座位并比较符号与索引映射。|
 |TexasSolverGPU 02b4e03|[发行说明](https://github.com/bupticybee/TexasSolverGPU/blob/02b4e03f7f3ef1dbdefc2884e82ffcaa5b99033d/README.md)|仓库提供发行材料，私有求解内核未公开。|只考虑输出合同可核对的独立黑盒。|逐项核对树、范围、BR 单位和计时边界，缺项列不可比。|
 
-书面决策依据见[算法选择](architecture.md)和[预算与验收](acceptance.md)。本次仅写规格，引用用于定位观察；无引入的上游代码、表、二进制或依赖。后续合并时对实现开展来源相似性、依赖与许可审计，产品发布权利由 owner 单独确认。
+书面决策依据见[算法选择](architecture.md)和[预算与验收](acceptance.md)。此记录仅覆盖规格阶段：引用定位观察，不表示引入上游代码、表、二进制或依赖。后续合并时对实现开展来源相似性、依赖与许可审计，产品发布权利由 owner 单独确认。

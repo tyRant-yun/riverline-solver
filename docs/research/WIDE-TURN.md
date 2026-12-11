@@ -6,9 +6,9 @@
 
 ## Question / 问题
 
-Can an independent CPU solver reach 0.1% of the starting pot without shrinking the turn-to-river game? If it can, does computing only the active seat’s returned value vector reduce runtime without changing the saved policy?
+A real turn-to-river study expands the public tree through both future river cards and betting decisions. With hundreds of weighted hands per player, each additional node can add substantial value propagation work. The engineering question is whether the CPU can reach a fixed quality target without removing hands or branches, and whether it can do less work per traversal after the update rule is fixed.
 
-自研 CPU 能否在不删范围、不改下注树的前提下，把转牌至河牌的可剥削度降到初始底池的 0.1%？达到之后，只返回当前更新席位的价值向量，能否在不改变存档策略的前提下减少耗时？
+宽范围转牌的成本由两部分叠加：公共树还要展开河牌与后续行动，每个决策节点又携带大量手牌状态。这里分两步检验。第一步固定博弈，比较不同更新规则能否达到同一精度；第二步固定 DCFR，只对照常规遍历与当前席位遍历。后者以候选档逐字节一致为要求，因为它没有改算法和求解对象。
 
 ## Controls / 控制条件
 
@@ -33,7 +33,7 @@ The fixture used 576 × 407 weighted physical combinations, board `8h 7d 2c 9s`,
 | Same DCFR, active-seat walk / 同规则，单席遍历 | 180 | 1.997577 | 47.375 s | Same TSV bytes and SHA-256 / 同一字节与 SHA-256 |
 | Archived postflop-solver reference / 历史包装构建 | 210 | 1.864474 | ≈6.05 s to native save / 原生落盘 | 21,341,653 B native binary / 原生二进制 |
 
-On this fixture, DCFR crossed the gate and CFR+ did not. The controlled traversal change reduced observed native wall time by 20.847 s (30.6%), with byte-identical exports. The archive comparison uses an older Riverline build around postflop-solver, a different file format and a different timing boundary. It does not establish equivalent product-query performance, and the independent TSV is not smaller.
+On this fixture, DCFR crossed the gate and CFR+ did not within the specified round cap. Changing only the retained seat vectors reduced the observed native wall time by 20.847 s (30.6%), with byte-identical exports. The archive comparison uses an older Riverline build around postflop-solver, a different file format and a different timing boundary. It does not establish equivalent product-query performance, and the independent TSV is not smaller.
 
 本例中 DCFR 达标、CFR+ 未达标。保持 DCFR 不变时，单席遍历少用 20.847 秒（30.6%），输出字节完全一致。历史对照是围绕 postflop-solver 构建的旧 Riverline，文件格式和计时边界不同，不能据此给出同口径产品首查速度，自研 TSV 也没有更小。
 

@@ -1,35 +1,52 @@
 # GPU-first solver improvement: four implementation lanes
 
-> Historical design proposal, not the current release gate. Start with the [documentation map](../README.md) and [measured results](../../benchmarks/README.md).
+## Research question
 
-Success is a functionally comparable HU postflop solver and a measured improvement over the old core on the six locked same-tree cases. Verify real GPU solve/save/reopen and exact CPU fallback. The 100x stretch goal is end-to-end time at the same independently verified quality; never infer it from the number of lanes or an isolated CUDA kernel. Use the frozen benchmark matrix in task 04. No old product/checkout edits, remote push, global installs or framework migration in this phase.
+For which heads-up no-limit hold’em postflop workloads does a resident GPU backend reduce time to a **verified, reopened, queryable solution**? The comparison is against tuned CPU and the eligible historical [reference builds](../../benchmarks/BASELINES.md), not against an untuned CPU loop or a different tree. Small trees may favor CPU because context setup, dispatch, transfers and archive I/O can dominate. Wider trees offer more parallel work, but irregular branching, blocker calculations and the footprint of persistent state can limit that benefit.
+
+## Evidence and limits
+
+The [CUDA audits](../../cuda/README.md) establish three narrower results on an RTX 4060 Laptop: driver-loaded PTX executed synthetic terminal calculations; repeated FP32 regret updates kept their mutable state resident; one specialized six-node river tree completed a simultaneous update and agreed with independent enumeration. None establishes a general GPU scheduler, convergence on arbitrary trees, a supported GPU product path, or complete turn/flop solving. Historical terminal-batch timings in the [benchmark atlas](../../benchmarks/README.md) measure a different experiment; a faster terminal span does not imply a faster solve. An end-to-end 100× speedup is a stretch target, not a result.
 
 ## A. Research and architecture (task 01)
 
-1. Freeze a tiny public DAG input contract: stable action/tree hashes, public-card and private-combo indexing, stable topology order, sizes/stacks/raise rules, units, root/terminal payoffs and quality. A tree-shape hash alone cannot conceal changed per-combo reach or altered payoffs. Produce a legacy/new first-divergence report on a materialized river tree; match actual action sets before timing.
-2. Model memory and traffic per phase from actual counts. Permanent arrays: topology, rank indices, regret and average policy. Transient arrays: reach/CFVs/staging; identify lifetimes and permitted aliasing. Quote both host/device high-water. CPU/GPU admission includes available memory minus reserve and simultaneous allocations, not nominal VRAM. Start one job/device; increase overlap only after stable exclusive results.
-3. Compare deterministic forward/backward level scheduling to subtree tiles, and graph replay versus measured launch overhead. Find the dominant section using measured wall/transfer/kernel evidence; keep an unoptimized control. DCFR/CFR+ candidates may be tested separately from vanilla CFR to distinguish iterations-to-quality from iteration throughput. Plane of suit isomorphism, lossy state or neural leaves stays separate and opt-in; no implicit game reduction.
-4. Use source-review notes, Brown and Sandholm DCFR (https://arxiv.org/abs/1809.04040), Li and Huang GPU-CFR (https://arxiv.org/abs/2609.11923), and NVIDIA timing/data movement guidance (https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/). Those results motivate experiments, not claims about Riverline.
+Freeze [the game contract](ir-protocol.md): weighted private combos, legal public runouts, actual actions and amounts, stacks, raises, units and payoffs. Record an input fingerprint and a topology fingerprint, then compare first divergence with the historical reference. A tree-shape hash alone does not show identical weights or payouts.
+
+Count bytes and traffic by lifetime: persistent topology, rank indices, regret and average strategy; temporary reach, counterfactual values and staging buffers. Measure both host and device high-water marks. Preflight must consider simultaneously live allocations, current available capacity and reserve, not advertised VRAM.
+
+| Candidate | Why test it | What could make it lose |
+| --- | --- | --- |
+| CPU traversal | Avoid GPU initialization and transfers; useful as a control and exact fallback | Wide, regular batches may exceed CPU throughput |
+| GPU traversal by depth | Batch independent work and keep state resident; start with one exclusive job | Uneven branching and small levels can leave the device idle |
+| Exact subtree tiles | Reduce peak temporary buffers and group similar work | Extra boundary reductions, launches and data movement may offset savings |
+| CUDA graph replay or kernel fusion | Reduce launch overhead or intermediate global-memory traffic, respectively | Replay may not address bandwidth; fusion can increase register pressure or shrink occupancy |
+
+Use a simple control before changing the execution plan. Compare data movement and event timings using [NVIDIA’s best-practices guide](https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/). Changes to CFR updates, such as [DCFR](https://arxiv.org/abs/1809.04040), require a separate comparison of iterations to quality. [GPU-CFR](https://arxiv.org/abs/2609.11923) motivates data-parallel formulations, not Riverline performance claims. Do not silently introduce suit abstractions, compression with loss, or approximate leaves.
 
 ## B. CPU reference and fallback (task 02)
 
-1. Keep the small f64 oracle and frozen-policy fixtures independent of the GPU implementation. Complete weighted turn mixed strategies and CFR; extend the same public DAG to ordered flop runouts. Verify with the Fraction oracle and deliberate hidden-information counterexamples.
-2. Build a credible CPU contender and exact fallback: cache card/rank topology and worker scratch, partition independent work with deterministic reductions, report 1/2/4/8/tuned threads and peak working set. Avoid starting OOM work or silently changing a tree; cancel/reject cleanly. CPU takes small jobs where GPU initialization and copy dominate.
-3. Interchange artifact includes schema, input and tree fingerprints, actual backend, average policy, reach, action EV and queryable root. Forced CPU and fallback must produce equivalent output coverage, not just root EV. CPU only audits periodic frozen snapshots; never perform the GPU iteration redundantly on the CPU.
+Use independent small-game oracles to compare values, action probabilities, blockers, chance and best responses, including counterexamples that detect accidental exchange of private information. Keep independent audits outside the GPU training loop. Use the same frozen game on both backends; an unavailable device may change the execution route, never the game or numeric acceptance gate.
+
+Document the CPU baseline’s thread count, wall time and peak memory. Forced CPU and fallback must provide the same result schema and covered fields: input and tree fingerprints, actual backend, average strategy, reach, action EV and a queryable root. If neither backend can admit the job, return a structured refusal without a success artifact.
 
 ## C. CUDA implementation (task 03, main path)
 
-1. **Resident river step**: independent device primitives for strategy normalization, forward reach, terminal blocker-aware aggregation, backward child values, and regret plus realization-weighted average update. First use deterministic FP32 math with narrow fixtures and f64 audits. Verify each primitive, then assemble one complete frozen-profile river iteration with per-action differences and no step-specific host copies.
-2. **Resident river solve**: upload SoA topology and initial ranges once, keep persistent arrays on device, run batched iterations with explicit synchronization, pull only audit checkpoints and final results, write/reopen/query artifact. Add launch count and bytes. Compare a simple dispatch loop vs CUDA graph/replay using confirmed profile data, then try fusion/coalescing only at measured hot kernels. Do not lower precision or prune to obtain a performance win.
-3. **Turn/flop**: batch runouts by topology/occupancy while respecting blockers and parent posterior; account for 44/45 actual outcomes per private deal. Reuse invariant topology/rank maps, never merge policies of different public histories. Fit scratch with level coloring or exact tiling, then model returns/reduction. Do not page full state over PCIe every iteration. Compare capacity boundaries on 8 GiB, use exact CPU fallback where GPU is unavailable, or refuse when neither can admit.
-4. **Usability**: emit device, runtime, launch evidence, peak VRAM, route, reason, cancellation and recoverability. Forced GPU fails clearly; auto may retry CPU once if safe. No silent CPU-as-GPU, no partial success artifact. Do not treat the current driver-only PTX tests as production GPU support.
+1. **General river step.** Compare forward reach, blocker-aware fold/showdown, backward values, regret and strategy updates with the independent CPU reference on every relevant node and action. Start with deterministic FP32 state and independent higher-precision checks. The present six-node fixture does not substitute for this test.
+2. **Resident river solve.** Upload topology and ranges once. Keep update state on the device across batched iterations; transfer only audit checkpoints and output. Count launches and bytes, then verify solve, persistence, reopening and a root query. Test graph replay or fusion only where phase measurements identify a bottleneck.
+3. **Turn and flop.** Batch legal runouts while preserving blockers and posterior reach; do not merge policies of distinct public histories. Test scratch reuse or tiling on admitted cases, including capacity limits on the reference 8 GiB class device. Do not page full mutable state through PCIe each iteration.
+4. **Routing and recovery.** Record the actual backend, device/runtime, resource peaks, cancellation and refusal reason. Forced GPU must fail clearly without fallback. Automatic routing may retry a recoverable GPU failure once on CPU after cleanup and RAM admission; cancellation never starts another backend.
 
 ## D. Independent validation and comparison (task 04)
 
-1. Freeze canonical river pilot, including legacy protocol, identical actual actions, ranges/cards and independent BR. Measure time to quality and first opened result on old/new CPU before attempting the full suite. GPU forced and auto are separate arms with actual-route receipts.
-2. Freeze six heavy cases (two per street), include all results and memory rejections; P1 same-tree ratios never count unequal work. Use tuned legacy and tuned new, score cold/warm separately, time probe/build/H2D/iterations/D2H/audit/artifact/query, retain failure traces. Test small routing latency, GPU device/toolchain availability, synthetic OOM, recoverable device faults, and deterministic fallback against the prior acceptance contract.
-3. Acceptance checkpoints: G1 before optimizing = exact reference and actual topology parity; G2 = full GPU river with real solve/save/reopen plus audit; G3 = two-street and flop scale/capacity; G4 = confirmed six-case benchmark above old core with quality, failure and tail data. Report no score for missing pairs.
+Use the [head-to-head cases](../../benchmarks/HEAD-TO-HEAD.md) and [performance, capacity and GPU acceptance protocol](../../benchmarks/PERFORMANCE-GPU-ACCEPTANCE.md). First validate a canonical river pilot on identical input and action tree. Then run the frozen matched matrix, with two heavy cases per street. Report cold and warm results separately. Record build, allocation, transfers, training, accuracy checks, archive writing and first query. Record refusals and timeouts; do not compute speedup for missing pairs, different games, incomplete outputs or unmatched quality.
+
+| Gate | Required result | Scope of a pass |
+| --- | --- | --- |
+| G1 | Independent correctness and actual topology parity | Same-game eligibility |
+| G2 | Forced real-device river solve, independent audit, save and reopen | General river only |
+| G3 | Verified turn/flop solutions and capacity outcomes | Tested deeper cases only |
+| G4 | Matched six-case evidence against eligible tuned baselines, including failures and tails | Benchmark claim bounded to the reported suite |
 
 ## Operating order
 
-Keep two concurrent lanes when available: CUDA resident primitives (C) and CPU/oracle or benchmark pilot (B/D). Architecture (A) supplies contracts and resolves discrepancies rather than opening a third quota-heavy model. Run heavy experiments exclusively. After each verified task, log the biggest remaining risk, choose the next bounded acceptance test, and continue without routine approvals or chat updates. Same half-hour schedule applies; independent work can proceed between wakes. Use low-cost local tests directly when Codex reports quota limits.
+Establish parity before optimizing. Keep the independent correctness work and CUDA implementation separable, but run scored heavy experiments exclusively. Publish the reference identity, hypotheses, negative results and remaining failure modes with the measurements. A passing primitive should move the next gate forward, not expand the supported-product claim.

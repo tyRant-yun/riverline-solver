@@ -1,8 +1,20 @@
 # River terminal audit
 
+**Scope.** This directory contains correctness experiments for river terminals and resident FP32 updates. It is not the desktop engine or a general GPU solver. The [GPU execution plan](../docs/research/GPU-FIRST-EXECUTION.md) states what remains; the [benchmark atlas](../benchmarks/README.md) separately catalogs timed historical experiments.
+
+| Experiment | Baseline or oracle | Evidence | Limit |
+| --- | --- | --- | --- |
+| Pairwise CPU reduction | Independent FP64 enumeration | Five synthetic terminal fixtures | No hand evaluator, real game tree, or throughput comparison |
+| Segmented CPU accumulation | Same FP64 enumeration | Rank and blocker correction, including extreme weights | No timed comparison or device port |
+| Driver-only PTX | Host enumeration | Real execution and exact agreement on fixed-point inputs | Not the CUDA C++ target |
+| Resident FP32 update | Separate binary64 loop | Repeated launches, audited values and transfer counts | Fixed child values; not CFR convergence |
+| Six-node river step | Independent host path enumeration | One complete simultaneous update on one topology | Not arbitrary trees, repeated convergence, or save/reopen |
+
+The central question is whether blocker-correct values and regret updates can remain on the accelerator without paying for a host round trip each iteration. Pairwise enumeration makes a simple control; blocker marginals and ordered rank sums offer a lower-work alternative. Correctness, arithmetic choice, transport and solve time are separate experiments.
+
 > [Documentation map](../docs/README.md) · [Benchmark identities](../benchmarks/BASELINES.md). An older CUDA variant, the upstream-based CPU reference, and these independent GPU experiments are separate series.
 
-Run from the repository root in PowerShell. The experiment accepts only its built-in legal synthetic river fixtures. Cards 0 through 4 form the board. Each hero row returns compatible opponent reach mass, unnormalized showdown value (+1/0/-1), and unnormalized fold value (+1 or -1 per unit of mass). Hero reach does not enter these counterfactual sums. Ranks are synthetic. This stage does not implement a hand evaluator, betting tree or solver EV.
+Run commands from the repository root in PowerShell. The terminal experiments accept only their built-in legal synthetic river fixtures. Cards 0 through 4 form the board. Each hero row returns compatible opponent reach mass, unnormalized showdown value (+1/0/-1), and unnormalized fold value (+1 or -1 per unit of mass). Hero reach does not enter these counterfactual sums. Ranks are synthetic. This stage does not implement a hand evaluator, betting tree or solver EV.
 
 ## CPU acceptance on the task machine
 
@@ -24,7 +36,7 @@ cmake --build target/cuda-device --config Release
 ctest --test-dir target/cuda-device -C Release -V
 ```
 
-Measured device inventory: RTX 4060 Laptop, 8188 MiB, driver 596.36, compute capability 8.9. No nvcc, cl, nsys or ncu on PATH; no CUDA environment variable or default Windows Toolkit directory found. CUDA compilation, device agreement, memory behavior and timings remain unverified. No GPU speed measurement.
+Measured device inventory: RTX 4060 Laptop, 8188 MiB, driver 596.36, compute capability 8.9. No nvcc, cl, nsys or ncu on PATH; no CUDA environment variable or default Windows Toolkit directory found. No CUDA C++ build, agreement, memory or timing result is reported for this target. The driver-only results below use different kernels and do not validate this target.
 
 One 64-thread block reduces each hero row. Work is O(H*V), device arrays need (H+V)*sizeof(Hand) + H*sizeof(Result) bytes, shared scratch is 64*sizeof(Result) per block. For 1081 rows on each side (16-byte Hand and 12-byte Result), device array bytes total 47564. Preflight leaves 64 MiB free as an experimental margin, then checks actual allocations. Device failures exit nonzero. The CPU target above is the explicit fallback. Each nonempty GPU run reports one launch, kernel-only event time and payload bytes copied. These are distinct from measured bus bandwidth or end-to-end solver latency.
 
@@ -59,11 +71,11 @@ Both CTests passed. Segmented FP32 output versus FP64 enumeration: full range ma
 
 Run `python -B cuda/driver_audit.py` from this worktree. No Toolkit, module installation, or packaged binary is required: NVIDIA's driver JIT-loads the original handwritten PTX, dispatches it with the Driver API, waits for the actual device, and reads back and checks output. This code is an isolated one-thread-per-hand pairwise audit. It is **not** a build or validation of device.cu, the segmented CPU algorithm port, a product solver, or a benchmark. Synthetic rank and exactly representable fixed-point fractions are intentional. Windows x64 on RTX 4060 Laptop verified 3,243 comparable fields for 1081 x 1081, 201 for 67 x 131, and 9 for 3 x 0, with exact agreement. The WSL GPU is visible too but the smoke test was not run under WSL. The CUDA C++ compiler still was not found.
 
-NVIDIA reference: https://docs.nvidia.com/cuda/cuda-driver-api/cuda_driver_api/group__CUDA__MODULE.html
+[NVIDIA Driver API: Module Management](https://docs.nvidia.com/cuda/cuda-driver-api/cuda_driver_api/group__CUDA__MODULE.html).
 
 ## Resident iteration primitive (GPU-first)
 
-`python -B cuda/resident_audit.py` tests a two-action FP32 regret-matching and own-reach-weighted strategy accumulation primitive. Four mutable arrays stay on the device across repeated launches. The audit uses immutable synthetic child values and reach, and checks against an independent binary64 loop, including average strategy mass conservation. On RTX 4060 Laptop, 1081 rows x 128 launches had one 30,268-byte upload and one 17,296-byte final readback (no per-step copies), max absolute output difference 4.806519e-05. Smaller 3 x 1 and 139 x 31 fixtures also passed. This has no game-tree traversal, changing child CFVs, launch graph, device benchmarking, or solver output. It is a primitive verification, not a solver or practical speedup. Next test is one real frozen river tree: forward reach, showdown/fold, backward values, regrets and strategy, compare all node/action rows with CPU.
+`python -B cuda/resident_audit.py` tests a two-action FP32 regret-matching and own-reach-weighted strategy accumulation primitive. Four mutable arrays stay on the device across repeated launches. The audit uses immutable synthetic child values and reach, and checks against an independent binary64 loop, including average strategy mass conservation. On RTX 4060 Laptop, 1081 rows x 128 launches had one 30,268-byte upload and one 17,296-byte final readback (no per-step copies), max absolute output difference 4.806519e-05. Smaller 3 x 1 and 139 x 31 fixtures also passed. This has no game-tree traversal, changing child CFVs, launch graph, device benchmarking, or solver output. It is a primitive verification, not a solver or practical speedup. The fixed six-node experiment below tests these stages together for one update.
 
 ### First real-tree integration fixture
 
