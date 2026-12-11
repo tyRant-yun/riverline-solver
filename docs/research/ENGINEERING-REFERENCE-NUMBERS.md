@@ -1,5 +1,9 @@
 # Engineering numbers: keep provenance and scope
 
+## Question
+
+Which part of one solve must improve before GPU acceleration can change the user-visible result? A kernel measurement is useful only when its workload and its place in the time budget are known. This note distinguishes published counters, historical local receipts, and prospective experiments; none substitutes for a matched Riverline end-to-end benchmark.
+
 ## Published reference, not a Riverline performance target
 
 - [GPU-CFR, tables 3 and 4](https://arxiv.org/html/2609.11923v1#S7): on A100 and the authors' 83,040-infoset HU turn subgame, graph replay measures 0.397 ms/iteration, eager GPU 0.617, and their 8-thread CPU 5.360. Table 4 separately reports ~4.23 s build and ~301 ms capture including first replay. The headline is not the end-to-end speedup of our full-range solver, and is not a comparison with our Rust baseline or our RTX 4060. Using the paper's medians as an illustrative cold model only, 301 ms / (0.617 - 0.397) ms is about 1,370 iterations to amortize capture against eager. Real threshold needs matched local batches and the actual expected number of solves per topology. Explicitly distinguish same-topology reuse with updated ranges from reusing prior regrets.

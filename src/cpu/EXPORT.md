@@ -1,54 +1,52 @@
 # River policy TSV v1
 
-> The fixed-iteration v1 fixture below is historical. See [standalone guarded river v2](#standalone-guarded-river-snapshot-v2) and the [CPU code map](README.md) for active interfaces. The [postflop-solver comparator](../../benchmarks/BASELINES.md) is a separate build.
+**Problem.** Learned policies need an audit boundary that does not depend on the training loop's in-memory interpretation. The historical v1 river exporter is that boundary for two authored cases; [guarded v2](#standalone-guarded-river-snapshot-v2) is a separate native route.
 
-Run from the repository root. This v1 research exporter takes `[--cfr-plus|--alternating-vanilla] half-pot|asymmetric [max_iters [target_centibb]]`; the examples below use the historical defaults. Standard output is a complete single UTF-8 TSV document. By default it uses 20,000 simultaneous vanilla CFR iterations, deterministic traversal and realization-weighted averaging. The snapshot carries every legal action for every acting combo, including zero-weight combos.
+## Reproduce v1
+
+From the repository root, build [the exporter](export.rs), then run the [independent cross-check](../../tests/oracle/RIVER-CROSSCHECK.md). Arguments are `[--cfr-plus|--alternating-vanilla] half-pot|asymmetric [max_iters [target_centibb]]`. The historical default is 20,000 simultaneous vanilla CFR rounds. The snapshot contains the learned average, not the current iterate or the frozen policy in [cases.json](../../benchmarks/cases.json). Optional quality stopping checks every ten rounds and at the cap; a miss does not emit a success snapshot.
 
 ```powershell
 cargo run --offline --release --manifest-path src/cpu/Cargo.toml --target-dir src/cpu/target --bin river-export -- half-pot
 cargo run --offline --release --manifest-path src/cpu/Cargo.toml --target-dir src/cpu/target --bin river-export -- asymmetric
 ```
 
-Columns in order, no quoting or column header:
+## Read v1 as a single document
 
-| Record | Fields after record name |
+UTF-8, tab delimited, one unquoted record per line; no separate column header. Seats are 0 (OOP) and 1 (IP). Monetary fields and centered values are centibb (cbb; 100 cbb = 1 bb).
+
+| Record | Fields in serialized order |
 |---|---|
-| river-policy | version, fixture, iterations |
-| board | five rank/suit card labels in deal order |
-| game | starting pot, OOP stack, IP stack, minimum bet, raise cap |
-| hand | seat (0 OOP, 1 IP), physical combo, original nonnegative weight |
-| node | integer ID (root 0), decision/fold/showdown, acting or folded seat (dash for showdown), contributions OOP and IP |
-| edge | parent ID, action, child ID |
-| policy | node ID, acting combo, action, average probability, observed conditional action EV, observed joint combo/path probability, observed path probability |
-| observed | OOP EV, IP EV, OOP BR, IP BR, exploitability |
+| `river-policy` | version, case, completed rounds |
+| `board` | five physical card labels in deal order |
+| `game` | starting pot, OOP stack, IP stack, minimum bet, raise cap |
+| `hand` | seat, physical combo, original nonnegative weight |
+| `node` | ID (root 0), decision/fold/showdown, acting or folded seat (dash for showdown), OOP and IP contributions |
+| `edge` | parent, action, child |
+| `policy` | node, acting combo, action, average probability, conditional action EV, joint combo/path probability, path probability |
+| `observed` | OOP EV, IP EV, OOP BR, IP BR, half NashConv |
 
-Actions are check, fold, call, bet-N and raise-N. N is the player's total river contribution. Monetary fields and centered EVs are centibb. A fold transfers half the starting pot plus the folder's contribution. A called bet or checked showdown transfers half the starting pot plus matched contributions to the winner, with zero on ties. Decimal fields round-trip to binary64. NA means the acting combo/path has zero joint mass. Action EV conditions on that information set, takes the specified action once, then follows the exported policy.
+Actions are `check`, `fold`, `call`, `bet-N` and `raise-N`; (N) is total river contribution. Every acting combo/action has a policy record, including zero-weight combos. `NA` in the action-EV field means no joint mass for the acting combo and public path. Otherwise the value is conditional on that information set: take the indicated action once, then follow the exported policy. Decimal values round-trip to binary64.
 
-For audit, build the tree from node and edge records and deal disjoint physical combos with probability proportional to the product of the two hand weights. Recompute showdown, EV and BR independently. A BR chooses one action per acting combo and public history, averaging over compatible hidden hands before maximizing. Observed quantities are comparison targets. A downstream reader needs only the TSV.
+A fold transfers half the starting pot plus the folder's contribution; unmatched chips are returned. At showdown the winner receives half the starting pot plus matched contributions in centered payoff; a tie pays zero in centered units. Deal probability is proportional to the product of the two compatible weights. Best response chooses a single action for each acting combo and public history after integrating over hidden opponents. The independent verifier reconstructs these quantities rather than trusting `observed`.
 
-Task 04 revision f738dcc708215194bee1279e4664d818eb316b2b has a single-bet river input in benchmarks/cases.json and tests/oracle/exact.py. For half-pot, use the same board, ranges, pot, effective stack and bet. Map root bet-100 policy rows into bet_probability and the facing call rows into call_probability. Combo card order is immaterial. The forced check after OOP checks yields the same showdown. The exported policy is the learned average. The manifest's frozen policy is a separate test input. The equilibrium OOP value is 100/3 centibb. The asymmetric fixture has different seat menus and stacks, unequal combo weights and a shared-card blocker. The v1 oracle manifest cannot represent its multiple raises, so the explicit tree is authoritative.
+The half-pot case matches the [analytic oracle](../../tests/oracle/exact.py) with root bet and facing-bet call probabilities substituted from the learned policy; combo card order is immaterial. Its OOP equilibrium value is (100/3) cbb. The asymmetric fixture has different stacks and menus, several raises, unequal weights and a shared-card blocker. Use the explicit tree for that fixture; the two-decision analytic manifest cannot represent it.
 
-# Implementation reading
+## Implementation reading
 
-- postflop-solver revision 9d1509fe5077d019825f833eed04b16d342dfda1, AGPL-3.0-or-later. Its river evaluator filters impossible pairs using per-card reach totals, correcting double subtraction for identical hands. The no-rake showdown scan groups by strength. Riverline directly iterates compatible opponents for its small reference cases. Upstream's alternating DCFR discounts strategy history and applies different factors to positive and negative regrets. Riverline freezes one profile for both seats per iteration and accumulates own-reach-weighted average actions. Compression, unsafe memory access, discount schedules and the upstream evaluator were excluded. [River evaluation](https://github.com/b-inary/postflop-solver/blob/9d1509fe5077d019825f833eed04b16d342dfda1/src/game/evaluation.rs#L12-L165), [solver updates](https://github.com/b-inary/postflop-solver/blob/9d1509fe5077d019825f833eed04b16d342dfda1/src/solver.rs#L208-L293), [license declaration](https://github.com/b-inary/postflop-solver/blob/9d1509fe5077d019825f833eed04b16d342dfda1/Cargo.toml).
-- OpenSpiel release v1.5, Apache-2.0. Its Python CFR traverses game histories, passes each player's reach forward, weights regrets with the other participants' reach and accumulates policy with the acting player's reach. It normalizes accumulated action weights per information set. Riverline uses physical hand and public node indices, integrates opponent reach over compatible hands and exports that normalized average. The generic game engine, policy dictionaries, linear averaging variant and Python dependencies were excluded. [Reach updates and license](https://github.com/google-deepmind/open_spiel/blob/v1.5/open_spiel/python/algorithms/cfr.py#L265-L305), [average policy](https://github.com/google-deepmind/open_spiel/blob/v1.5/open_spiel/python/algorithms/cfr.py#L82-L103).
+The historical reference implementation predates this comparison reading (revision `a5599f9`). It did not incorporate upstream code, tables or dependencies.
 
-Both upstreams were read for comparison after the reference implementation commit a5599f9. No upstream code, tables or dependencies were incorporated.
-
-Optional quality stop: `river-export half-pot 100000 0.5` checks every 10 updates and at the cap; it emits the first accepted policy and the actual iteration count. Unmet targets fail without a success snapshot. Independent re-open audit on task 04 still applies.
+- [postflop-solver rank/blocker evaluator](https://github.com/b-inary/postflop-solver/blob/9d1509fe5077d019825f833eed04b16d342dfda1/src/game/evaluation.rs#L12-L165), [discounted updates](https://github.com/b-inary/postflop-solver/blob/9d1509fe5077d019825f833eed04b16d342dfda1/src/solver.rs#L208-L293) and [license](https://github.com/b-inary/postflop-solver/blob/9d1509fe5077d019825f833eed04b16d342dfda1/Cargo.toml): historical comparator uses rank-ordered reach and alternating DCFR, unlike the original small direct-pair, simultaneous reference.
+- OpenSpiel v1.5 makes the distinction between [counterfactual reach](https://github.com/google-deepmind/open_spiel/blob/v1.5/open_spiel/python/algorithms/cfr.py#L265-L305) and [average-policy normalization](https://github.com/google-deepmind/open_spiel/blob/v1.5/open_spiel/python/algorithms/cfr.py#L82-L103) explicit. This crate uses its own public/card indices and physical compatibility, not the generic OpenSpiel engine or policy dictionaries.
 
 ## Standalone guarded river snapshot v2
 
-The independent CLI now advertises `bounded-river-tsv/2`. Windows x64 only:
-`riverline-independent --memory-limit BYTES river-cpu-review BOARD POT STACK MIN OOP IP RIVER ROUNDS TARGET_CBB`.
-The exact fifth card is part of the root; there is no turn placeholder or chance event.
-The street argument retains `cap/oop-bets/ip-bets/oop-raises/ip-raises` semantics.
-It uses alternating CFR+, checks quality after 20-round chunks, and emits no completed
-snapshot for a failed quality target, invalid input or missing verified memory guard.
-The original `river-export` research fixture and the turn/flop snapshot contracts are unchanged.
+The independent CLI advertises `bounded-river-tsv/2`; the guard applies on Windows x64:
 
-Authored 2x2 case `Qh,8c,3d,6s,2c`, 1000/4000 cbb, with distinct opening sizes and an
-IP 50% raise: 160 rounds, 0.889180528943 cbb (0.0889% of pot). The independent rational
-oracle re-read 10 policy rows and reconstructed both EVs and best responses with its own
-five-card rank. This is a native snapshot only and does not yet expose a river workbench
-or imply broad tree capacity.
+```text
+riverline-independent --memory-limit BYTES river-cpu-review BOARD POT STACK MIN OOP IP RIVER ROUNDS TARGET_CBB
+```
+
+The complete five-card board is the root, without a placeholder chance event. Menus use `cap/oop-bets/ip-bets/oop-raises/ip-raises`. This route runs alternating CFR+, checks after at most 20 rounds, and rejects invalid, unguarded or non-attaining requests without a completed snapshot. Do not interpret a diagnostic native route as a workbench feature or a broad capacity claim.
+
+Authored 2×2 example: `Qh,8c,3d,6s,2c`, pot 1,000 cbb, stack 4,000 cbb, distinct opens and an IP 50% raise. It attained 0.889180528943 cbb (0.0889% of the pot) at 160 rounds. The independently reopened ten policy rows yielded the same EV and BRs under a separate five-card ranker. See [verification](../../tests/oracle/RIVER-CROSSCHECK.md) and the [comparison record](../../benchmarks/HEAD-TO-HEAD.md) before quoting timings.

@@ -1,16 +1,19 @@
 # Independent CPU implementation / 自研 CPU 内核
 
-[Repository home](../../README.md) · [文档导航](../../docs/README.md) · [对照组身份](../../benchmarks/BASELINES.md)
+**Question.** How can the solver traverse more of the same weighted heads-up game without changing the declared tree or hiding failure to meet its quality target? This crate is standalone; the historical comparison engine is not a runtime dependency.
 
-The CPU crate is standalone and does not link the historical comparison engine. Follow the data, from the request to the verified result:
+## Follow a result from input to archive
 
-| Step / 环节 | Start reading / 入口 |
-|---|---|
-| Request, arithmetic, memory guard | [CLI and capability IDs](independent_cli.rs), [parsed postflop request](postflop_args.rs), [native process guard](native_memory.rs). |
-| Public tree and legal private hands | [Shared IR and topology](../ir/), [flop policy model and arena](flop_policy.rs), [turn policy](turn_policy.rs). Public action history and logical chance labels must survive storage changes. |
-| Fixed-strategy evaluation | [River reference](river_reference.rs), [prepared traversal](frozen_flop.rs), [blocked terminal aggregation](terminal_mass.rs). Keep evaluator and best-response checks independent of training where possible. |
-| Training | [Factored trainer](flop_factored_train.rs); [guarded wide-turn trial](turn_factored_trial.rs) exposes research CFR+/DCFR variants. Not every research mode is a production capability. |
-| Read the output | [River TSV contract](EXPORT.md) and [turn-to-river contract and trial notes](TURN.md). File format, quality gate and supported commands are separate concepts. |
-| Verify changes | [CPU tests](tests/), [independent Python oracle](../../tests/oracle/RIVER-CROSSCHECK.md), [pinned benchmarks](../../benchmarks/README.md). Fit and coverage matter more than a successful process exit. |
+| Layer | Entry points | Invariant |
+|---|---|---|
+| Interpret request | [CLI](independent_cli.rs), [request parser](postflop_args.rs), [native guard](native_memory.rs) | Cap failures reject the unchanged request; they do not prune an action or range. |
+| Build public game | [IR](../ir/), [turn policy](turn_policy.rs), [flop arena](flop_policy.rs) | Public history, physical cards and the acting private combination identify a decision. A common shape or rank plan does not make two histories equivalent. |
+| Evaluate a fixed policy | [River reference](river_reference.rs), [prepared flop/turn traversal](frozen_flop.rs), [terminal mass](terminal_mass.rs) | Mask both seats on chance edges, sum over compatible hidden hands before maximizing, and return unmatched chips. |
+| Improve the policy | [Factored trainer](flop_factored_train.rs), [guarded turn trial](turn_factored_trial.rs) | Freeze the policy for the current update. Counterfactual values carry opponent action reach; average strategy weights use own reach and compatible base mass. |
+| Export and validate | [River wire](EXPORT.md), [turn/flop checks](TURN.md), [independent oracle](../../tests/oracle/RIVER-CROSSCHECK.md) | A successful process exit, native target, valid TSV and independent replay are separate checks. |
 
-From the repository root, run the commands in [Reproduce](../../README.md#reproduce) with the exact build identifier for Windows native tests.
+## Change and measure one thing at a time
+
+Run [Reproduce](../../README.md#reproduce) for native build and tests. Use [CPU regressions](tests/) for legal topology and small reference policies, then the independent reader on the emitted bytes. Only a matched tree, same quality target, same output boundary and timed phases justify a speed ratio; see [benchmark identities](../../benchmarks/BASELINES.md).
+
+**贡献提示。** 改动遍历、存储或更新规则时，先验证动作树、权重与边界拒绝行为，再看收敛和耗时。容量计数、固定策略验算、诊断训练和可重开的求解结果是四种不同证据。

@@ -4,6 +4,10 @@
 
 These are research measurements from the postflop CPU development branch, not results for the Windows workbench or proof of parity with Postflop Solver. Until the experimental code and the appropriate inputs are published separately, the public CSV and figure are reproducible; the exact solver runs are not necessarily replayable from this checkout.
 
+## Engineering question
+
+Wide-range solving revisits large state arrays each round, while an independent audit traverses its own terminal evaluations. Timing the two together makes it difficult to distinguish better convergence from cheaper execution. The experiments below separate those costs and retain rejected choices as evidence.
+
 ## 1. Optimize the phase that dominates
 
 The training-loop fusion had to preserve both scheduling and output semantics. One early version was slower; moving the persistent table to an action-major layout also failed to give a consistent win. Scratch reuse and fixed-size normalization subsequently gave inconsistent results across two fixtures. Do not infer a hardware win from a layout diagram; check where the immutable and updated state is actually read.

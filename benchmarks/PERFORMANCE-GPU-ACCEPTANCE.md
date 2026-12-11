@@ -1,6 +1,10 @@
 # Performance, capacity, and GPU acceptance v1
 
-This complements HEAD-TO-HEAD.md. Keep mathematics, speed, and actual GPU usability as three separate gates. A kernel smoke test, a CPU fallback, and a correct end-to-end CUDA solve are distinct outcomes.
+## Question and scope
+
+Under which workloads can CUDA produce a verified, queryable result sooner than CPU, and what happens when the route cannot run safely? Keep mathematics, speed, and usable GPU solving as three separate gates. A kernel smoke test, a CPU fallback, and a correct end-to-end CUDA solve are distinct outcomes.
+
+This is an acceptance specification. Actual evidence is linked in the [benchmark atlas](README.md). The [locked CPU/CUDA cases](HEAD-TO-HEAD.md) define matched workloads, and the [baseline key](BASELINES.md) distinguishes upstream, wrapper, and independent paths.
 
 ## What to run
 
@@ -8,7 +12,7 @@ This complements HEAD-TO-HEAD.md. Keep mathematics, speed, and actual GPU usabil
 |---|---|---|
 | Q: correctness | Analytic river, blocker-heavy asymmetric river, turn with chance and actual betting on both streets, flop with ordered turn/river | Independent EV, reach, chance, strategy validity and BR. |
 | P0: routing and latency | Two small river/turn trees and a medium blocker-heavy case; old CPU, new CPU, forced GPU and auto | Startup and first-answer overhead, and when CPU should win. |
-| P1: matched core | Six locked heavy cases in HEAD-TO-HEAD.md | Performance vs the fastest eligible old backend for each case, same hardware, tree, precision, outputs. |
+| P1: matched core | Six locked heavy cases in [head-to-head](HEAD-TO-HEAD.md) | Performance vs the fastest eligible old backend for each case, same hardware, tree, precision, outputs. |
 | C: capacity | Same fixed inputs, allowed RAM/VRAM sweep under several resource states; no implicit pruning | Largest exact solved tree, peak resources and fallback. Report separately from P1. |
 | D: device usability | Windows RTX 4060 Laptop first, CPU-only clean Windows image, then additional NVIDIA device/driver and supported Windows builds as available | Real clean-host compatibility. Simulated failures test routing only, never hardware compatibility. |
 
@@ -17,7 +21,7 @@ P1 measured modes: old pinned CPU (normal tuned thread count), eligible old CUDA
 ## Time, quality, and reporting
 
 - Primary E2E: monotonic wall clock before dispatch/preflight through persisted artifact, first actually opened root query, and passing independent accuracy for that same solution. If the independent checker runs separately, record solver wall to first verified-quality result and separate checker cost; include product-required validation inside the primary wall. Report time to first preview separately, never treat it as convergence. Time reopening/querying the artifact and panning to the next node in a separate query series.
-- Record probe/context initialization, decode/tree/build, rank/index, allocation, H2D bytes and time, solve, objective/BR checkpoints, D2H, artifact validation/write and first query. CPU wall and device event clocks are separate; record overlap, do not sum overlapping phases or charge old CPU only for its solve loop while charging new GPU all setup. Diagnostic profiler passes separate from scored runs. Export iterations/s, time vs independently measured half NashConv (1.00/0.50/0.10 centibb), operation counts, and kernel timing for locating bottlenecks, not for advertising solver speed. NVIDIA timing guidance: https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/index.html#timing
+- Record probe/context initialization, decode/tree/build, rank/index, allocation, H2D bytes and time, solve, objective/BR checkpoints, D2H, artifact validation/write and first query. CPU wall and device event clocks are separate; record overlap, do not sum overlapping phases or charge old CPU only for its solve loop while charging new GPU all setup. Diagnostic profiler passes separate from scored runs. Export iterations/s, time vs independently measured half NashConv (1.00/0.50/0.10 centibb), operation counts, and kernel timing for locating bottlenecks, not for advertising solver speed. Use the [NVIDIA timing guidance](https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/index.html#timing) for device and host clocks.
 - Counterbalance old/new order per paired run. Run a screening minimum of 3 process-cold pairs and 7 warmed-worker pairs; cold means fresh worker and GPU context, not necessarily empty OS cache or driver JIT cache. Disclose caches and completed pairs. Confirm any claimed superiority over all six with at least 10 valid cold pairs per case, and the lower bound of a 95% paired bootstrap confidence interval on the geometric mean of per-case median paired speedups >1.00. P50 plus min/max at screening; measure meaningful P95 only on a separate larger sample (at least 50 per interactive/fallback scenario) and show sample count. Any cold case >10% slower is explicitly flagged. For P0, an auto median regression beyond the larger of 5 ms or 10% against old CPU fails latency acceptance until explained and fixed or separately accepted.
 - Compare unlocked actions/trees, weighted chance, actual output schema/capabilities and external BR. A supported-but-unmeasurable case is named and holds the aggregate claim. No ratios for missing, timeout, incomplete, mismatched trees, differing solve targets, or unaudited outputs. Keep per-case traces and failure counts. Archive the solution and matching input/tree hashes, backend request and actual route, build/driver, quality evidence and early-stop reason.
 

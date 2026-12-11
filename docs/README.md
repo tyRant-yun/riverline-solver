@@ -31,3 +31,13 @@
 [Source provenance / 来源](research/source-provenance.md) · [Reference implementations / 参考实现](OPEN-IMPLEMENTATIONS.md) · [Postflop Solver source review](research/postflop-source-review.md) · [Baseline identities / 对照组身份](../benchmarks/BASELINES.md)
 
 [Coordination plan](CODEX-PLAN.md), [research](01-research.md), [CPU oracle](02-cpu-oracle.md), [CUDA](03-cuda.md), [benchmark](04-benchmark.md), [GPU-first proposal](research/GPU-FIRST-EXECUTION.md) and [earlier measurements](../benchmarks/RESEARCH-RESULTS.md) are records of earlier decisions, not statements of active requirements. / 历史记录保留设计背景，不作为当前能力声明。
+
+## Evidence and maintenance / 证据与维护入口
+
+| Question / 要解决的问题 | Evidence or rule / 入口 |
+| --- | --- |
+| How do we know two runs were comparable? / 怎样判断两次试验是否可比？ | [Protocol](../benchmarks/PROTOCOL.md) defines the comparison contract; [baseline identities](../benchmarks/BASELINES.md) distinguish measured executables from upstream source. |
+| Why was a CPU optimization retained or rejected? / CPU 优化为何保留或撤销？ | [Engineering case studies](../benchmarks/ENGINEERING-LESSONS.md) · [中文工程复盘](../benchmarks/ENGINEERING-LESSONS.zh-CN.md) · [paired evidence](../benchmarks/README.md). |
+| Which older numbers are still useful? / 历史数字还能说明什么？ | [Historical results](../benchmarks/RESEARCH-RESULTS.md) retain observations; [engineering reference numbers](research/ENGINEERING-REFERENCE-NUMBERS.md) explain when each timing boundary still applies. |
+| What remains experimental? / 哪些仍是拟议或未测？ | [Acceptance scope](research/acceptance.md) states the required evidence; [GPU execution proposal](research/GPU-FIRST-EXECUTION.md) states the hypotheses; the [research index](research/README.md) distinguishes proposed, measured and incomplete work. |
+| How do changes enter the repository? / 改动如何进入仓库？ | [Correctness gate](../tools/solver-gate/README.md) explains the separation between trusted baseline and candidate. [Discoverability](research/DISCOVERABILITY.md) describes paths for readers and machines. |
