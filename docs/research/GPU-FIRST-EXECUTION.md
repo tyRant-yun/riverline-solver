@@ -1,5 +1,7 @@
 # GPU-first solver improvement: four implementation lanes
 
+> Historical design proposal, not the current release gate. Start with the [documentation map](../README.md) and [measured results](../../benchmarks/README.md).
+
 Success is a functionally comparable HU postflop solver and a measured improvement over the old core on the six locked same-tree cases. Verify real GPU solve/save/reopen and exact CPU fallback. The 100x stretch goal is end-to-end time at the same independently verified quality; never infer it from the number of lanes or an isolated CUDA kernel. Use the frozen benchmark matrix in task 04. No old product/checkout edits, remote push, global installs or framework migration in this phase.
 
 ## A. Research and architecture (task 01)

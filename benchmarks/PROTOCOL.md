@@ -1,5 +1,7 @@
 # Benchmark protocol (historical and predeclared)
 
+For engine names and historical run identities, see [baseline identities](BASELINES.md); for measured results, start with the [atlas](README.md).
+
 From the repository root run `python -B benchmarks/verify.py`. The standard-library entry point checks the canonical manifest hash, runs tiny tests with a 15 s timeout and prints Markdown. Add `--historical-dir PATH_TO_ARCHIVED_NATIVE_BACKENDS` to verify the two input hashes and summarize the archived Runner measurements. No external source code or packages were used. Only the documented old Runner interface and synthetic input/output artifacts were consulted.
 
 ## Exact development trees

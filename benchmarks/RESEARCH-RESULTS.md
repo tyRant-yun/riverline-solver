@@ -1,5 +1,7 @@
 # Riverline 自研内核：研究证据和迁移闸门
 
+> 历史参考记录。旧 CPU/产品构建基于 `b-inary/postflop-solver@9d1509f`，不是上游原版跑分。旧线衍生 CUDA 单独归类。见[对照组身份](BASELINES.md)与[现行图集](README.zh-CN.md)。
+
 ## 结果按实现身份分开
 
 | 实现 | 真实覆盖与结果 | 不能推出 |

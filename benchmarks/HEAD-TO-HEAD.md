@@ -1,5 +1,7 @@
 # Locked comparison scope: HU core, round 1
 
+**Comparison identity:** historical CPU rows labeled “old” / “legacy” use the archived Riverline wrapper around `b-inary/postflop-solver@9d1509f`. SHA-256s below pin the executable, not the upstream source. See [baseline identities](BASELINES.md) for other campaigns.
+
 Version 1. Fix these benchmark cases before timing the new core. This is separate from the original six flop/turn stress fixtures in cases.json, which remain unchanged.
 
 | Case | Starting board | Range |

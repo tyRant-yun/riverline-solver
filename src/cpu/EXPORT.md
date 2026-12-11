@@ -1,6 +1,8 @@
 # River policy TSV v1
 
-From the task-02 repository root, run the following twice with the desired fixture name. Standard output is a complete single UTF-8 TSV document. The solver uses 20,000 simultaneous vanilla CFR iterations, deterministic traversal and realization-weighted averaging. The snapshot carries every legal action for every acting combo, including zero-weight combos.
+> The fixed-iteration v1 fixture below is historical. See [standalone guarded river v2](#standalone-guarded-river-snapshot-v2) and the [CPU code map](README.md) for active interfaces. The [postflop-solver comparator](../../benchmarks/BASELINES.md) is a separate build.
+
+Run from the repository root. This v1 research exporter takes `[--cfr-plus|--alternating-vanilla] half-pot|asymmetric [max_iters [target_centibb]]`; the examples below use the historical defaults. Standard output is a complete single UTF-8 TSV document. By default it uses 20,000 simultaneous vanilla CFR iterations, deterministic traversal and realization-weighted averaging. The snapshot carries every legal action for every acting combo, including zero-weight combos.
 
 ```powershell
 cargo run --offline --release --manifest-path src/cpu/Cargo.toml --target-dir src/cpu/target --bin river-export -- half-pot
