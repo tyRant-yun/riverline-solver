@@ -4,6 +4,8 @@
 
 [Design](#design) · [Measured results](#measured-results) · [Reproduce](#reproduce) · [Benchmark atlas](benchmarks/README.md) · [算法与选型（中文）](docs/research/ALGORITHMS.md)
 
+The [historical solver and protocol reference](https://github.com/tyRant-yun/riverline-solver/tree/eb4f40fb2e6e2343ba2e4d23f3dae454961c8717) is preserved at its last pre-transition commit.
+
 ## Design
 
 1. **Freeze the game before comparing algorithms.** The [betting-tree IR](docs/research/ir-protocol.md) encodes streets, actions and chance transitions separately from regret and average-strategy storage. Chance and terminal values depend on weighted private ranges, card removal and legal runouts; identical bet labels alone do not establish that two implementations solve the same game.
@@ -32,11 +34,14 @@ From the repository root, using Rust 1.85.1 and Python 3:
 
 ```sh
 cargo +1.85.1 test --offline --locked
+export RIVERLINE_INDEPENDENT_SOURCE_COMMIT="$(git rev-parse HEAD)"
 cargo +1.85.1 test --offline --locked --manifest-path src/cpu/Cargo.toml
 python -B benchmarks/verify.py
 python -B benchmarks/generate_figures.py --check
 cargo +1.85.1 build --offline --locked --release --manifest-path src/cpu/Cargo.toml --bin river-export
 ```
+
+On Windows PowerShell, replace the Bash export with `$env:RIVERLINE_INDEPENDENT_SOURCE_COMMIT = (git rev-parse HEAD)`. The identifier is embedded at build time and is required for the guarded native CLI tests.
 
 Install the Rust toolchain and cache any required dependencies before using offline mode. The Rust suites and Python verifier use small development fixtures; they do not rerun the historical comparative campaigns. Consult [CPU export](src/cpu/EXPORT.md), [turn support](src/cpu/TURN.md), [the CUDA lab](cuda/README.md) and the [atlas](benchmarks/README.md) for environment requirements, fixture availability and rerun scope.
 
