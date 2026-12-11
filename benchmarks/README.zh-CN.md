@@ -63,3 +63,5 @@
 - [全部实验脚本索引](README.md#map-from-research-questions-to-harnesses)
 - [旧/新内核对照](HEAD-TO-HEAD.md)、[预注册协议](PROTOCOL.md)、[CUDA 验收](PERFORMANCE-GPU-ACCEPTANCE.md)
 - [算法取舍（中文）](../docs/research/ALGORITHMS.md)、[三街 SRP 容量/限制](../docs/research/SRP-DEPTH-WIDTH-ACCEPTANCE.md)
+
+[CPU 工程复盘](ENGINEERING-LESSONS.zh-CN.md)：宽转牌审计配对数据、未采纳的优化、f32 精度对照和宽翻牌容量边界。
