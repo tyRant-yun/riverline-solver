@@ -1,42 +1,48 @@
-# Riverline Solver
+<a name="riverline-solver"></a>
+
+# Riverline Solver: heads-up no-limit hold’em postflop research
 
 **English** · [简体中文](README.zh-CN.md)
 
-**A Rust research solver for heads-up no-limit hold’em (HUNL / HU NLHE) postflop.** This is the standalone solver research repository, not the Riverline desktop client or a consumer download. The CPU path covers river, turn-to-river and bounded three-street solves. CUDA code tests selected execution paths; it is not a complete three-street GPU solver.
+[![Design](docs/assets/nav-design.svg)](docs/README.md#engineering-sequence) [![Benchmarks](docs/assets/nav-benchmark.svg)](benchmarks/README.md) [![Reproduce](docs/assets/nav-reproduce.svg)](#reproduce)
 
-[Design](#design) · [Measured results](#measured-results) · [Reproduce](#reproduce) · [Benchmark atlas](benchmarks/README.md) · [Documentation map](docs/README.md)
+[Design & trade-offs](docs/README.md#engineering-sequence) · [Benchmark atlas](benchmarks/README.md) · [Reproduce locally](#reproduce)
 
-**Benchmark reference:** the historical CPU comparison is a Riverline build using [`b-inary/postflop-solver@9d1509f`](https://github.com/b-inary/postflop-solver/tree/9d1509fe5077d019825f833eed04b16d342dfda1), not a stock upstream binary. [Build identities](benchmarks/BASELINES.md) distinguish the archived CPU baseline, historical CUDA experiments, and independent Riverline. The active crate does not link it.
+## Research problem
 
-The [historical solver and protocol reference](https://github.com/tyRant-yun/riverline-solver/tree/eb4f40fb2e6e2343ba2e4d23f3dae454961c8717) is preserved at its last pre-transition commit.
+A postflop solver takes public cards, weighted private-hand ranges, and the permitted bet and raise sizes, then computes strategies at the resulting decision points. Wider ranges increase the state maintained per node. More bet sizes add branches that persist into later streets. A solver that performs well on a small tree may therefore fail to handle a larger one within a practical memory budget.
 
-## Design
+**Which implementation choices reduce time and memory without narrowing the ranges, simplifying the action tree, or weakening the accuracy target?** We fix the board, weights and legal actions, then measure training, verification, export and first query separately. Faster iterations, an earlier quality threshold, and an earlier usable strategy are distinct outcomes.
 
-1. **Freeze the game before comparing algorithms.** The [betting-tree IR](docs/research/ir-protocol.md) encodes streets, actions and chance transitions separately from regret and average-strategy storage. Chance and terminal values depend on weighted private ranges, card removal and legal runouts; identical bet labels alone do not establish that two implementations solve the same game.
-2. **Use exact reference paths before optimizing.** The [Python oracles](tests/oracle/RIVER-CROSSCHECK.md) independently check betting, card compatibility, payoffs and best responses. On the CPU, [terminal mass aggregation](src/cpu/terminal_mass.rs) uses hand ranks and per-card corrections to avoid scanning every opposing combination for each hero hand. [Factored flop training](src/cpu/flop_factored_train.rs) is compared against the explicit path with frozen replays.
-3. **Separate per-iteration speed, convergence and usable output.** CFR, CFR+ and DCFR differ in regret and strategy averaging; compare rules at matched output quality, not just equal iterations. [Algorithm comparison](docs/research/ALGORITHMS.md) distinguishes the independent implementation, legacy-backed measurements and primary-paper definitions. Export, reopening and the first query are separate cuts through the pipeline.
-4. **Treat capacity as an independent result.** Count legal action cells and bound memory before allocating. Counting a tree is not training it; a timeout or refused allocation is data, not an omitted sample. [SRP acceptance log](docs/research/SRP-DEPTH-WIDTH-ACCEPTANCE.md).
+This is a standalone Rust research engine, not the desktop client. The CPU path includes river, turn-to-river and bounded three-street solves. CUDA evidence covers selected operations, not a full three-street GPU solver.
 
 ## Measured results
 
-| Workload | Observed result | What it does not show |
-|---|---|---|
-| Six-node frozen river, seven fresh-process pairs per target | At 0.5 cbb, solve + artifact: reference 6.50 ms, independent 7.54 ms; first usable root: 17.38 vs 8.36 ms. | These are fixed costs on a tiny game, not full-tree throughput. The 0.2 cbb cut is slower on the new path. |
-| Separate six-node memory pilot, 0.2 cbb | Reference DCFR vs independent CFR+: 5.94 vs 4.78 MiB median peak working set across seven pairs. | Solve subprocess only; no product host, query process, or full tree. |
-| Wide HU 3-bet river, 551 × 386 starting combos | postflop-solver reference about 23–30 ms vs independent about 0.54 s in the recorded comparison; reached 0.06093% vs 0.08165% of root pot respectively. | The new wide river did not beat the legacy baseline on this workload. |
-| Wide HU 3-bet turn, 576 × 407 combos | Experimental DCFR reached 0.09988% after 180 rounds; active-seat traversal gave the byte-identical candidate in 47.38 s vs 68.22 s. | The postflop-solver reference wrote its native archive in about 6.05 s on the matched request. The new 138.6 MB TSV is not a storage win or a desktop release. |
-| Three-street HU single-raised pot, 730 × 1,004 input combos | Two opening sizings per street and up to one raise: 4,929,966 nodes in the structural census. The smaller BB-first-check variant timed out before reaching the gate or writing an archive. | No complete baseline or independent solve for this workload; no speedup figure. |
-| CUDA terminal-row batch, 8 rows per seat | Median device span fell from 0.246 to 0.031 ms (seat 0) and 0.365 to 0.049 ms (seat 1) on one RTX 4060 Laptop GPU. | This times terminal batch execution, not CFR training, uploads or end-to-end solve. |
+### A wide turn: does the traversal change the cost?
 
-![Paired river pilot: different conclusions for solve time and first usable root across precision gates](benchmarks/figures/matched-river-pilot-20261211.svg)
+The turn-to-river fixture contains 11,115 public nodes, 576 × 407 weighted physical combinations, two opening sizes and one permitted raise. After comparing update rules, we hold DCFR fixed and change only the returned value vectors: the candidate keeps the vector for the seat being updated instead of returning both. This removes work irrelevant to the current update; the evidence concerns this traversal on this fixture, not every solver tree.
 
-![Wide turn: training time against pot-normalized exploitability, with a 0.1% target](benchmarks/figures/wide-turn-time-quality.svg)
+![Wide-turn training time and half-NashConv; dashed line: 0.1% of root pot](benchmarks/figures/wide-turn-time-quality.svg)
 
-See the [benchmark atlas](benchmarks/README.md) for raw datasets and corresponding charts, [head-to-head protocol and limitations](benchmarks/HEAD-TO-HEAD.md), and [GPU acceptance criteria](benchmarks/PERFORMANCE-GPU-ACCEPTANCE.md). The 10× and 100× targets are not achieved results.
+The figure measures training time only. Half-NashConv measures how much the players could gain by deviating to best responses. On a separate clock, both DCFR variants reached the gate after 180 rounds and wrote byte-identical candidate files. Native process start-to-exit time went from **68.22 s to 47.38 s** (one cold observation per variant, not an estimate of typical speedup). The historical Riverline build around Postflop Solver wrote its native archive in about 6.05 s; different artifact formats preclude a product-level first-query speed ratio.
+
+[Experiment and controls](docs/research/WIDE-TURN.md) · [Raw trace and summary](benchmarks/README.md) · [Baseline identities](benchmarks/BASELINES.md)
+
+## Design
+
+![From game definition and training to validation, export and the first strategy query](docs/assets/pipeline.svg)
+
+| Stage | Engineering question |
+| --- | --- |
+| [1. Define the game](docs/README.md#engineering-sequence) | What must match in the ranges, blockers, action tree and payoffs? |
+| [2. Verify the strategy](docs/research/ALGORITHMS.md) | What do CFR, CFR+ and DCFR change, and why compare at equal quality? |
+| [3. CPU hot paths](benchmarks/ENGINEERING-LESSONS.md) | Does time go to terminal evaluation, traversal, or auditing? Which optimizations failed to generalize? |
+| [4. Capacity and queries](docs/research/SRP-DEPTH-WIDTH-ACCEPTANCE.md) | What do admission, measured peak memory, completed artifacts and reopening establish? |
+| [5. GPU](benchmarks/PERFORMANCE-GPU-ACCEPTANCE.md) | Can device savings offset transfers, launch and synchronization? |
 
 ## Reproduce
 
-From the repository root, using Rust 1.85.1 and Python 3:
+Check the public correctness fixtures and regenerate published tables or charts without starting a wide solve. Install Rust 1.85.1 and cache dependencies before running offline.
 
 ```sh
 cargo +1.85.1 test --offline --locked
@@ -44,23 +50,11 @@ export RIVERLINE_INDEPENDENT_SOURCE_COMMIT="$(git rev-parse HEAD)"
 cargo +1.85.1 test --offline --locked --manifest-path src/cpu/Cargo.toml
 python -B benchmarks/verify.py
 python -B benchmarks/generate_figures.py --check
-cargo +1.85.1 build --offline --locked --release --manifest-path src/cpu/Cargo.toml --bin river-export
+python -B benchmarks/generate_audit_pairs_figure.py --check
 ```
 
-On Windows PowerShell, replace the Bash export with `$env:RIVERLINE_INDEPENDENT_SOURCE_COMMIT = (git rev-parse HEAD)`. The identifier is embedded at build time and is required for the guarded native CLI tests.
-
-Install the Rust toolchain and cache any required dependencies before using offline mode. The Rust suites and Python verifier use small development fixtures; they do not rerun the historical comparative campaigns. Consult [CPU export](src/cpu/EXPORT.md), [turn support](src/cpu/TURN.md), [the CUDA lab](cuda/README.md) and the [atlas](benchmarks/README.md) for environment requirements, fixture availability and rerun scope.
+On PowerShell replace the export line with `$env:RIVERLINE_INDEPENDENT_SOURCE_COMMIT = (git rev-parse HEAD)`. The [benchmark atlas](benchmarks/README.md) documents which results can be rerun, which can only be replotted, and which stopped without a result.
 
 ## Repository map
 
-| Path | Start here |
-|---|---|
-| [`src/`](src/) | Cards and [two-/three-street IR](src/ir/); Rust library. |
-| [`src/cpu/`](src/cpu/) | [CPU code map](src/cpu/README.md): training, verification, runtime checks, export and query. |
-| [`cuda/`](cuda/) | CMake reference and CUDA Driver API/PTX experiments, with separate precision and timing scope. |
-| [`tests/oracle/`](tests/oracle/) | Independent Python small-game and persisted-strategy checks. |
-| [`benchmarks/`](benchmarks/) | Manifests, harnesses, immutable raw results, figure generator, and reproducibility/acceptance notes. |
-| [`docs/`](docs/) | Stage notes, [research architecture](docs/research/architecture.md), [source provenance](docs/research/source-provenance.md) and [SRP gate](docs/research/SRP-DEPTH-WIDTH-ACCEPTANCE.md). |
-| [`Cargo.toml`](Cargo.toml), [`Cargo.lock`](Cargo.lock) | Top-level Rust package and pinned dependencies; the CPU crate has its own manifest and lockfile. |
-
-Before reusing or distributing the code, read the [source provenance](docs/research/source-provenance.md) and verify the applicable permissions. The provenance notes are not a license.
+[Engineering guide and source entry points](docs/README.md) · [Experiment index and machine-readable catalog](docs/research/README.md) · [Provenance and reuse](docs/research/source-provenance.md) · [Historical solver snapshot](https://github.com/tyRant-yun/riverline-solver/tree/eb4f40fb2e6e2343ba2e4d23f3dae454961c8717)

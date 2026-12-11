@@ -10,13 +10,25 @@
       "data": [
         "benchmarks/results/wide-turn-summary.json",
         "benchmarks/results/wide-turn-training.csv"
-      ]
+      ],
+      "stage": "cpu-hot-paths",
+      "reproduction": "public_data_replot_exact_input_not_distributed",
+      "figures": [
+        "benchmarks/figures/wide-turn-time-quality.svg",
+        "benchmarks/figures/wide-turn-time-quality.zh-CN.svg"
+      ],
+      "runner": "benchmarks/hu_wide_turn_trial.mjs"
     },
     {
       "id": "WT-02",
       "status": "proposed_unmeasured",
       "report": "docs/research/WIDE-TURN.md",
-      "data": []
+      "data": [],
+      "stage": "cpu-hot-paths",
+      "reproduction": "proposal_not_measured",
+      "related": [
+        "WT-01"
+      ]
     },
     {
       "id": "SRP-CAP",
@@ -24,7 +36,14 @@
       "report": "docs/research/SRP-DEPTH-WIDTH-ACCEPTANCE.md",
       "data": [
         "benchmarks/results/srp-capacity-summary.json"
-      ]
+      ],
+      "stage": "memory-and-output",
+      "reproduction": "public_summary_replot_exact_input_not_distributed",
+      "figures": [
+        "benchmarks/figures/srp-capacity.svg",
+        "benchmarks/figures/srp-capacity.zh-CN.svg"
+      ],
+      "runner": "benchmarks/hu_srp_acceptance.mjs"
     },
     {
       "id": "GPU-TERM",
@@ -32,7 +51,56 @@
       "report": "benchmarks/README.md",
       "data": [
         "benchmarks/results/hu-3bet-cuda-terminal-batch-20261211.json"
-      ]
+      ],
+      "stage": "gpu",
+      "reproduction": "public_record_device_scope_verify_fixture_before_rerun",
+      "figures": [
+        "benchmarks/figures/hu-3bet-cuda-terminal-batch-20261211.svg"
+      ],
+      "runner": "benchmarks/hu_3bet_cuda_terminal_batch.py"
+    },
+    {
+      "id": "CPU-AUDIT-M14",
+      "stage": "cpu-hot-paths",
+      "status": "measured_frozen_policy_audit_only",
+      "report": "benchmarks/ENGINEERING-LESSONS.md",
+      "data": [
+        "benchmarks/results/wide-turn-audit-pairs.csv"
+      ],
+      "figures": [
+        "benchmarks/figures/wide-turn-audit-pairs.svg"
+      ],
+      "plotter": "benchmarks/generate_audit_pairs_figure.py",
+      "reproduction": "public_paired_data_replot_exact_case_not_distributed"
+    },
+    {
+      "id": "CPU-AUDIT-M15",
+      "stage": "cpu-hot-paths",
+      "status": "measured_frozen_policy_audit_only",
+      "report": "benchmarks/ENGINEERING-LESSONS.md",
+      "data": [
+        "benchmarks/results/wide-turn-audit-pairs.csv"
+      ],
+      "figures": [
+        "benchmarks/figures/wide-turn-audit-pairs.svg"
+      ],
+      "plotter": "benchmarks/generate_audit_pairs_figure.py",
+      "reproduction": "public_paired_data_replot_exact_case_not_distributed"
+    },
+    {
+      "id": "RIVER-FIRST-QUERY",
+      "stage": "memory-and-output",
+      "status": "measured_small_fixture",
+      "report": "benchmarks/HEAD-TO-HEAD.md",
+      "data": [
+        "benchmarks/results/matched-river-pilot-20261211.csv"
+      ],
+      "figures": [
+        "benchmarks/figures/matched-river-pilot-20261211.svg"
+      ],
+      "runner": "benchmarks/matched_river_pilot.py",
+      "reproduction": "public_data_replot_historical_binary_required"
     }
-  ]
+  ],
+  "presentation_revision": "287cbc3074efff77e893c0eeae0b76d18754cced"
 }

@@ -1,18 +1,33 @@
-# Documentation map / 文档导航
+<a name="documentation-map--文档导航"></a>
 
-[English home](../README.md) · [中文首页](../README.zh-CN.md) · [Benchmark atlas](../benchmarks/README.md) · [中文图集](../benchmarks/README.zh-CN.md) · [Research index / 研究索引](research/README.md)
+# Engineering guide / 工程导航
 
-## Start with your question / 按问题查阅
+[English home](../README.md) · [中文首页](../README.zh-CN.md) · [Experiment index / 实验索引](research/README.md) · [Benchmark atlas](../benchmarks/README.md) · [中文图集](../benchmarks/README.zh-CN.md)
 
-| I want to… / 我想… | Start here / 从这里读 |
-|---|---|
-| Understand the solver design / 理解设计 | [Architecture](research/architecture.md) → [betting-tree IR and units](research/ir-protocol.md) → [CPU code map](../src/cpu/README.md). |
-| Compare algorithms and the old reference / 对照算法与旧内核 | [CFR / CFR+ / DCFR](research/ALGORITHMS.md) → [benchmark identities](../benchmarks/BASELINES.md) → [postflop-solver source review](research/postflop-source-review.md). |
-| Reproduce a result / 复现实验 | [Atlas and harness map](../benchmarks/README.md) → [locked comparison protocol](../benchmarks/HEAD-TO-HEAD.md) → [oracle contract](../tests/oracle/RIVER-CROSSCHECK.md). Start with the public small fixtures before looking for optional local ranges or archived binaries. |
-| See what the CPU actually supports / 查 CPU 当前边界 | [River export](../src/cpu/EXPORT.md), [turn path](../src/cpu/TURN.md), and [three-street capacity/acceptance](research/SRP-DEPTH-WIDTH-ACCEPTANCE.md). A tree census, a quality-approved candidate, and a product-reopened result are distinct. |
-| Read the CUDA experiments / 查 CUDA | [CUDA lab](../cuda/README.md) → [GPU acceptance](../benchmarks/PERFORMANCE-GPU-ACCEPTANCE.md). Microbenchmarks do not certify full-tree solve. |
-| Review sources and reuse restrictions / 查来源 | [Reference implementations](OPEN-IMPLEMENTATIONS.md) and [source provenance](research/source-provenance.md). Provenance is not a license grant. |
+<a name="start-with-your-question--按问题查阅"></a>
+
+## 工程主线
+
+**1. 定义同一局游戏。** 当两条实现接受相同的下注标签，却使用不同的有效行动和权重，时间对照没有明确对象。用 [IR 与筹码单位](research/ir-protocol.md) 固定局面和行动语义，再按[对照协议](../benchmarks/HEAD-TO-HEAD.md)检查树、终局收益与精度；这一关比启动 benchmark 更重要。
+
+**2. 验证策略与收敛。** 每轮做得更少，可能需要更多轮才能达标。先用[独立小局验算](../tests/oracle/RIVER-CROSSCHECK.md)核对结果，再看 [CFR、CFR+ 与 DCFR](research/ALGORITHMS.md) 如何改变更新和平均策略。宽转牌记录把规则对比与遍历消融分开，原因和方法见 [WT-01](research/WIDE-TURN.md)。
+
+**3. 找出 CPU 真正的热路径。** 策略布局有利于连续扫描，也可能把另一段访问变慢；减少一次循环不一定减小总成本。沿[源码地图](../src/cpu/README.md)定位训练、终局和审计，再读[配对实验与未采用的方案](../benchmarks/ENGINEERING-LESSONS.zh-CN.md)。不要把局部优化相加当作整程提速。
+
+**4. 从容量做到可查询。** 宽树先遇到的是状态大小和资源保护，但承载一棵树不等于能完成求解。先看[三街容量记录](research/SRP-DEPTH-WIDTH-ACCEPTANCE.md)，再分别读[转牌路径](../src/cpu/TURN.md)、[导出](../src/cpu/EXPORT.md)和[首次查询实验](../benchmarks/README.zh-CN.md)。状态精度、峰值提交量、存档字节和查询延迟分别回答不同问题。
+
+**5. 判断 GPU 是否值得。** 终局批处理能降低设备开销，但主机与设备之间的传输、同步和落盘仍存在。用 [CUDA 实验入口](../cuda/README.md)定位实现，再以[同质量验收](../benchmarks/PERFORMANCE-GPU-ACCEPTANCE.md)判断收益是否覆盖整条链路。
+
+## Engineering sequence
+
+1. **Define a matched game.** [Tree IR and units](research/ir-protocol.md) fix legal actions and payoffs; the [paired protocol](../benchmarks/HEAD-TO-HEAD.md) also fixes weights and quality. Matching bet labels does not make two games equivalent.
+2. **Verify strategy and convergence.** Start with the [independent oracle](../tests/oracle/RIVER-CROSSCHECK.md), then read the [algorithm comparison](research/ALGORITHMS.md) and the [wide-turn experiment](research/WIDE-TURN.md). A cheaper iteration can require more iterations.
+3. **Find the CPU hot path.** Use the [CPU source map](../src/cpu/README.md) to find terminal evaluation, training and verification, then the [paired ablations and rejected candidates](../benchmarks/ENGINEERING-LESSONS.md) to understand why a change stayed or went.
+4. **Make the result fit and remain queryable.** [Three-street capacity](research/SRP-DEPTH-WIDTH-ACCEPTANCE.md), [turn support](../src/cpu/TURN.md) and [export](../src/cpu/EXPORT.md) cover different stages. Report memory, successful completion, and first query independently.
+5. **Find the GPU crossover.** Follow the [CUDA implementation notes](../cuda/README.md) and [matched-quality acceptance](../benchmarks/PERFORMANCE-GPU-ACCEPTANCE.md). Kernel time alone leaves out transfers, synchronization and persistence.
 
 ## Historical plans / 历史记录
 
-The [coordination plan](CODEX-PLAN.md), [research task](01-research.md), [CPU/oracle task](02-cpu-oracle.md), [CUDA task](03-cuda.md), [benchmark task](04-benchmark.md) and [GPU-first proposal](research/GPU-FIRST-EXECUTION.md) are dated design records. Read current capability from the home page and evidence from the atlas rather than treating old task assignments as active requirements. [Research results](../benchmarks/RESEARCH-RESULTS.md) preserves older campaign measurements alongside newer linked evidence.
+[Source provenance / 来源](research/source-provenance.md) · [Reference implementations / 参考实现](OPEN-IMPLEMENTATIONS.md) · [Postflop Solver source review](research/postflop-source-review.md) · [Baseline identities / 对照组身份](../benchmarks/BASELINES.md)
+
+[Coordination plan](CODEX-PLAN.md), [research](01-research.md), [CPU oracle](02-cpu-oracle.md), [CUDA](03-cuda.md), [benchmark](04-benchmark.md), [GPU-first proposal](research/GPU-FIRST-EXECUTION.md) and [earlier measurements](../benchmarks/RESEARCH-RESULTS.md) are records of earlier decisions, not statements of active requirements. / 历史记录保留设计背景，不作为当前能力声明。
