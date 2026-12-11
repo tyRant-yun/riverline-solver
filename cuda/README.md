@@ -16,7 +16,7 @@ The central question is whether blocker-correct values and regret updates can re
 
 Run commands from the repository root in PowerShell. The terminal experiments accept only their built-in legal synthetic river fixtures. Cards 0 through 4 form the board. Each hero row returns compatible opponent reach mass, unnormalized showdown value (+1/0/-1), and unnormalized fold value (+1 or -1 per unit of mass). Hero reach does not enter these counterfactual sums. Ranks are synthetic. This stage does not implement a hand evaluator, betting tree or solver EV.
 
-## CPU acceptance on the task machine
+## CPU reference acceptance
 
 ```powershell
 cmake -S cuda -B target/cuda-cpu -G "MinGW Makefiles" "-DCMAKE_MAKE_PROGRAM=$((Get-Command make).Source)" "-DCMAKE_CXX_COMPILER=$((Get-Command g++).Source)" -DCMAKE_BUILD_TYPE=Release
@@ -42,7 +42,7 @@ One 64-thread block reduces each hero row. Work is O(H*V), device arrays need (H
 
 ## Provenance
 
-The initial pairwise experiment at 1ca11b3 was based on the three local task documents. All vectors are generated locally. For that initial commit no third-party implementation was consulted or incorporated, so there are no third-party source files or corresponding source licenses to list. The CUDA target uses the host-provided CUDA runtime. No shared IR or product runtime integration.
+The initial pairwise experiment is recorded at `1ca11b3`. It uses locally generated vectors. For that initial commit no third-party implementation was consulted or incorporated, so there are no third-party source files or corresponding source licenses to list. The CUDA target uses the host-provided CUDA runtime. No shared IR or product runtime integration.
 
 ## Segmented CPU experiment
 
@@ -69,7 +69,7 @@ Both CTests passed. Segmented FP32 output versus FP64 enumeration: full range ma
 
 ## Driver-only true-GPU smoke test
 
-Run `python -B cuda/driver_audit.py` from this worktree. No Toolkit, module installation, or packaged binary is required: NVIDIA's driver JIT-loads the original handwritten PTX, dispatches it with the Driver API, waits for the actual device, and reads back and checks output. This code is an isolated one-thread-per-hand pairwise audit. It is **not** a build or validation of device.cu, the segmented CPU algorithm port, a product solver, or a benchmark. Synthetic rank and exactly representable fixed-point fractions are intentional. Windows x64 on RTX 4060 Laptop verified 3,243 comparable fields for 1081 x 1081, 201 for 67 x 131, and 9 for 3 x 0, with exact agreement. The WSL GPU is visible too but the smoke test was not run under WSL. The CUDA C++ compiler still was not found.
+Run `python -B cuda/driver_audit.py` from the repository root. No Toolkit, module installation, or packaged binary is required: NVIDIA's driver JIT-loads the original handwritten PTX, dispatches it with the Driver API, waits for the actual device, and reads back and checks output. This code is an isolated one-thread-per-hand pairwise audit. It is **not** a build or validation of device.cu, the segmented CPU algorithm port, a product solver, or a benchmark. Synthetic rank and exactly representable fixed-point fractions are intentional. Windows x64 on RTX 4060 Laptop verified 3,243 comparable fields for 1081 x 1081, 201 for 67 x 131, and 9 for 3 x 0, with exact agreement. The WSL GPU is visible too but the smoke test was not run under WSL. The CUDA C++ compiler still was not found.
 
 [NVIDIA Driver API: Module Management](https://docs.nvidia.com/cuda/cuda-driver-api/cuda_driver_api/group__CUDA__MODULE.html).
 

@@ -24,7 +24,7 @@ Read the six old CUDA phase receipts in the old solver benchmark folder, at the 
 
 The old product-runner E2E numbers are different: CPU/CUDA medians 38/639 ms river and 147/1067 ms turn with a preliminary CPU size estimate outside the timer. Do not subtract one clock from the other or compare restricted cases with the new P1 suite. In the archived CUDA worker phase receipts, the formula T/(T - iterations) would cap the improvement from eliminating iterations alone at roughly 1.07-1.10x river and 1.14-1.15x turn, assuming timings do not overlap and everything else stays fixed. This is an upper bound illustration for those receipts, not an optimization estimate. Start by measuring topology build, rank/prefix setup and CPU audit; a faster kernel alone cannot fix this cold path.
 
-Current original resident primitive (task 03, 74f78f9) has 1,081 action rows and 128 launches, one 30,268-byte H2D and one 17,296-byte D2H, max FP32-vs-f64 absolute accumulator error 4.81e-05. Payload bytes do not measure device memory traffic, graph use, exploitability or elapsed solver time.
+Resident FP32 update primitive (74f78f9) has 1,081 action rows and 128 launches, one 30,268-byte H2D and one 17,296-byte D2H, max FP32-vs-f64 absolute accumulator error 4.81e-05. Payload bytes do not measure device memory traffic, graph use, exploitability or elapsed solver time.
 
 ## Decisions to measure, not assume
 
