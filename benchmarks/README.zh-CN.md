@@ -1,0 +1,63 @@
+# Benchmark 图集：Riverline Solver
+
+[English](README.md) · **简体中文** · [返回项目首页](../README.zh-CN.md)
+
+先看**树和范围有没有锁定、是否达门槛、截止到哪一步**。Riverline 的目标是同等精度下更早拿到可查询策略，同时压低峰值内存和存档大小。求解器退出、写出候选档、重开并查到策略，是三个不同的结果。
+
+## 先看四张图
+
+### 1. 宽转牌：求到目标精度要多长时间？
+
+![576×407 宽转牌：时间对可剥削度收敛](figures/wide-turn-time-quality.zh-CN.svg)
+
+- **为什么测：** 区分每轮更轻与收敛更快。横轴是累计训练耗时（不含独立复算和导出），纵轴是 half-NashConv 占根底池比例（对数刻度，越低越好）；虚线是 0.1%。
+- **结果：** 576 × 407、两尺度及一次加注。同输入的 CFR+ 到 220 轮仍未达标；两条实验 DCFR 到 180 轮达标。聚焦行动方的版本与原实验 DCFR 输出 SHA-256 相同。原生启动至写出候选档是 **68.22 → 47.38 秒**，但旧内核同请求约 **6.05 秒**写出原生档。新 TSV 不是产品存档，不能把这组数据当成完整的端到端对比。
+- [每轮观测 CSV](results/wide-turn-training.csv) · [结束状态/大小/校验值 JSON](results/wide-turn-summary.json) · [拆分训练和落盘的图](figures/wide-turn-focus.svg) · [实验脚本](hu_wide_turn_trial.mjs) · [转牌实验说明](../src/cpu/TURN.md)
+
+### 2. 六节点河牌：更早拿到策略，还是更快落盘？
+
+![六节点河牌：落盘和首次根节点查询的配对中位数](figures/matched-river-pilot-20261211.svg)
+
+- **为什么测：** 小树常受启动、存档和读档拖累，结果不能从迭代速度外推。用两档 cbb 门槛，逐档配对七次冷进程，分开计「求解并写出」和「首次查询根节点」。
+- **结果：** 0.5 cbb 下，自研写出稍慢但根查询更早；0.2 cbb 下不要复用这个结论。两档均不是深宽树。这里 **1 cbb = 0.01 bb**；想按底池归一化，须除以本用例的根底池。
+- [CSV](results/matched-river-pilot-20261211.csv) · [脚本](matched_river_pilot.py) · [配对对照协议](HEAD-TO-HEAD.md)
+
+### 3. 三街单加注底池：树到底有多大？
+
+![BB 先过牌前后，节点数和合法策略单元规模](figures/srp-capacity.zh-CN.svg)
+
+- **为什么测：** 以真实 SB open / BB call 宽范围冻结翻牌树，检查两下注尺度和一次加注的结构成本。两个版本使用相同 730 × 1,004 组合和发牌；变体只移除 BB 主动下注，保留 BB 加注。
+- **结果：** 全开约 493 万节点；BB 先过牌变体约 86 万。旧版全开拒绝 2/3 GiB；变体在旧版 3 GiB 压缩模式下预检通过，但实际约 123 秒超时，**没有存档**。柱形图只画结构数量，不画假想的训练时间。
+- [结构与验收摘要 JSON](results/srp-capacity-summary.json) · [完整记录](../docs/research/SRP-DEPTH-WIDTH-ACCEPTANCE.md) · [用例脚本](hu_srp_acceptance.mjs)
+
+### 4. CUDA：一次批处理能省多少设备时间？
+
+![CUDA 终局核：逐行执行与 8 行批处理](figures/hu-3bet-cuda-terminal-batch-20261211.svg)
+
+- **为什么测：** 分离 CUDA 设备计算和全流程开销。在 RTX 4060 Laptop GPU 上比较每座位 8 行独立启动与一次批量启动。
+- **结果：** 设备区间中位数下降；无训练、启动、传输或首个策略页面的端到端结论。[JSON](results/hu-3bet-cuda-terminal-batch-20261211.json)记录主机计时、数组大小及数值误差。[脚本](hu_3bet_cuda_terminal_batch.py)
+
+## 所有实验、图与原始数据
+
+| 实验图 | 原始数据 | 为什么做 / 读图边界 |
+|---|---|---|
+| [旧翻牌收敛](figures/legacy-flop-convergence.svg) | [CSV](results/legacy-flop-convergence.csv) | 观察旧 CPU 翻牌的逐轮收敛；纵轴为底池占比，对数刻度，不代表自研。 |
+| [旧翻牌更新耗时](figures/legacy-flop-update-times.svg) | [CSV](results/legacy-flop-update-times.csv) | 判断更新成本是否稳定；单轮与验算分开。 |
+| [两种旧产品路径](figures/legacy-product-paired.svg) | [JSONL](results/legacy-product-paired.jsonl) | 单看求解不足以判断能否重开。失败保留真实停止时间，缺少重开时间不填零。 |
+| [六节点河牌配对](figures/matched-river-pilot-20261211.svg) | [CSV](results/matched-river-pilot-20261211.csv) | 两种精度下，分别看落盘及首次可查询；不外推宽范围。 |
+| [河牌更新规则消融](figures/matched-river-ablation-20261211.svg) | [CSV](results/matched-river-ablation-20261211.csv) | 分辨同时/交替更新，CFR+ 的裁剪与加权平均作为联合变动；横条为轮数、对数刻度。 |
+| [河牌进程峰值内存](figures/matched-river-memory-20261211.svg) | [JSON](results/matched-river-memory-20261211.json) | 区分工作集与进程提交量，0.2 cbb、各七次，只测求解进程。 |
+| [受限旧 CUDA 规则消融](figures/restricted-cuda-ablation.svg) | [CSV](results/restricted-cuda-ablation.csv) | 对比旧环境 CFR+ 和 DCFR；结合迭代数和传输看墙钟，不能归到自研 CUDA。 |
+| [宽河牌 CUDA 终局批处理](figures/hu-3bet-cuda-terminal-batch-20261211.svg) | [JSON](results/hu-3bet-cuda-terminal-batch-20261211.json) | 每座位八行；凸显设备批处理收益，非全树。 |
+| [宽转牌：时间/精度](figures/wide-turn-time-quality.zh-CN.svg) · [同轮精度](figures/wide-turn-convergence.svg) | [CSV](results/wide-turn-training.csv) | 区分同耗时和同轮数观察。曲线只画已观测检查点，没达标不会外推。 |
+| [宽转牌：行动方遍历消融](figures/wide-turn-focus.svg) | [JSON](results/wide-turn-summary.json) | 等输出 SHA；原生启动至候选档与 180 轮训练分开。 |
+| [宽转牌：写出文件的大小](figures/wide-turn-artifact.zh-CN.svg) | [JSON](results/wide-turn-summary.json) | 两种遍历写出相同 TSV，耗时改善没有缩小文件；CFR+ 未产档，不能当作零字节的更小结果。 |
+| [三街 SRP 容量](figures/srp-capacity.zh-CN.svg) | [JSON](results/srp-capacity-summary.json) | 动作空间与运行内存分别验证；清点不是完成求解。 |
+
+## 如何复现
+
+在根目录运行 `python -B benchmarks/verify.py`（精确小用例）和 `python -B benchmarks/generate_figures.py --check`（确认图和原始数据一致）。去掉 `--check` 会重新绘图，不会启动 solver。历史引擎二进制和涉及私有范围的部分输入不随仓库分发。
+
+- [全部实验脚本索引](README.md#map-from-research-questions-to-harnesses)
+- [旧/新内核对照](HEAD-TO-HEAD.md)、[预注册协议](PROTOCOL.md)、[CUDA 验收](PERFORMANCE-GPU-ACCEPTANCE.md)
+- [算法取舍（中文）](../docs/research/ALGORITHMS.md)、[三街 SRP 容量/限制](../docs/research/SRP-DEPTH-WIDTH-ACCEPTANCE.md)

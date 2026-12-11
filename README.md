@@ -1,5 +1,7 @@
 # Riverline Solver
 
+**English** · [简体中文](README.zh-CN.md)
+
 **A Rust research solver for heads-up no-limit hold’em (HUNL / HU NLHE) postflop.** This is the standalone solver research repository, not the Riverline desktop client or a consumer download. The CPU path covers river, turn-to-river and bounded three-street solves. CUDA code tests selected execution paths; it is not a complete three-street GPU solver.
 
 [Design](#design) · [Measured results](#measured-results) · [Reproduce](#reproduce) · [Benchmark atlas](benchmarks/README.md) · [算法与选型（中文）](docs/research/ALGORITHMS.md)
@@ -25,6 +27,8 @@ The [historical solver and protocol reference](https://github.com/tyRant-yun/riv
 | CUDA terminal-row batch, 8 rows per seat | Median device span fell from 0.246 to 0.031 ms (seat 0) and 0.365 to 0.049 ms (seat 1) on one RTX 4060 Laptop GPU. | This times terminal batch execution, not CFR training, uploads or end-to-end solve. |
 
 ![Paired river pilot: different conclusions for solve time and first usable root across precision gates](benchmarks/figures/matched-river-pilot-20261211.svg)
+
+![Wide turn: training time against pot-normalized exploitability, with a 0.1% target](benchmarks/figures/wide-turn-time-quality.svg)
 
 See the [benchmark atlas](benchmarks/README.md) for raw datasets and corresponding charts, [head-to-head protocol and limitations](benchmarks/HEAD-TO-HEAD.md), and [GPU acceptance criteria](benchmarks/PERFORMANCE-GPU-ACCEPTANCE.md). The 10× and 100× targets are not achieved results.
 
@@ -57,4 +61,4 @@ Install the Rust toolchain and cache any required dependencies before using offl
 | [`docs/`](docs/) | Stage notes, [research architecture](docs/research/architecture.md), [source provenance](docs/research/source-provenance.md) and [SRP gate](docs/research/SRP-DEPTH-WIDTH-ACCEPTANCE.md). |
 | [`Cargo.toml`](Cargo.toml), [`Cargo.lock`](Cargo.lock) | Top-level Rust package and pinned dependencies; the CPU crate has its own manifest and lockfile. |
 
-**中文索引：** 本仓只说明独立求解内核，不是 Riverline 产品。优先阅读[算法与选型](docs/research/ALGORITHMS.md)、[实验图表目录](benchmarks/README.md)及[宽范围三街验收](docs/research/SRP-DEPTH-WIDTH-ACCEPTANCE.md)。报告未完成或失败的测试，不把原型、微基准或树规模普查写成正式产品能力。使用或再分发代码前请查清授权；[来源说明](docs/research/source-provenance.md)不是许可证。
+Before reusing or distributing the code, read the [source provenance](docs/research/source-provenance.md) and verify the applicable permissions. The provenance notes are not a license.

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="267" viewBox="0 0 920 267" role="img" aria-labelledby="t d">
+<title id="t">Three-street SRP: how large is the tree?</title><desc id="d">Scale resets per group · 730 × 1,004 combos · census, not a completed solve. Public nodes (millions): Full tree 4.92997, BB first check 0.857466; Live action cells (millions): Full tree 3777.21, BB first check 596.209</desc>
+<rect width="920" height="267" fill="#f5f8f7" rx="18"/>
+<g font-family="system-ui,sans-serif" fill="#172b32">
+<text x="32" y="40" font-size="25" font-weight="700">Three-street SRP: how large is the tree?</text>
+<text x="32" y="66" font-size="14" fill="#39505a">Scale resets per group · 730 × 1,004 combos · census, not a completed solve</text>
+<text x="32" y="102" font-size="15" font-weight="700">Public nodes (millions)</text>
+<text x="32" y="131" font-size="12">Full tree</text>
+<rect x="205" y="119" width="530" height="15" rx="3" fill="#116a67"/>
+<text x="745" y="131" font-size="12">4.93</text>
+<text x="32" y="155" font-size="12">BB first check</text>
+<rect x="205" y="143" width="92" height="15" rx="3" fill="#ac4d23"/>
+<text x="307" y="155" font-size="12">0.8575</text>
+<text x="32" y="181" font-size="15" font-weight="700">Live action cells (millions)</text>
+<text x="32" y="210" font-size="12">Full tree</text>
+<rect x="205" y="198" width="530" height="15" rx="3" fill="#116a67"/>
+<text x="745" y="210" font-size="12">3,777</text>
+<text x="32" y="234" font-size="12">BB first check</text>
+<rect x="205" y="222" width="83" height="15" rx="3" fill="#ac4d23"/>
+<text x="298" y="234" font-size="12">596.2</text>
+</g></svg>
