@@ -2,6 +2,8 @@
 
 [简体中文](GPU-WIDE-THREE-STREET-20261212.zh-CN.md) · [Benchmark atlas](README.md)
 
+> Scope update: All training and convergence results below belong to the **earlier restricted game**, with OOP forced to check first each street. The [corrected action-tree capacity ledger](GPU-CAPACITY-LEDGER-20261212.md) reports the expanded menus and legal jam separately. The corrected trees have no GPU training result yet.
+
 ## Question and method
 
 Can a resident CUDA solver train an unpruned reference HU 3-bet action tree with ordinary desktop headroom? Which changes reduce **whole-iteration** work rather than a single kernel? On Windows with an RTX 4070 SUPER, we fix 8♥ 7♦ 2♣, 813 × 1,033 weighted private combinations, a 20 bb pot and 90 bb behind. OOP checks first on each street; the responder can raise up to once at 50% of the pot after matching, unless explicitly testing a second flop raise. Natural all-in clipping is part of the game definition. Keep the same eligible public runouts and all betting histories. The private ranges are a reference input, not validated ground-truth GTO ranges.

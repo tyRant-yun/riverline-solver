@@ -4,6 +4,8 @@
 
 [宽范围三街 CUDA 研究](GPU-WIDE-THREE-STREET-20261212.zh-CN.md)：显存布局、终局算子、同条件容量与收敛，以及结论边界。
 
+[下注树容量校正与存档台账](GPU-CAPACITY-LEDGER-20261212.zh-CN.md)：校正 OOP 菜单、低 SPR 全下，并区分实测、估算与存档成本。
+
 
 ## 研究问题
 
