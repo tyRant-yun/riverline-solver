@@ -4,6 +4,8 @@
 
 [Wide three-street CUDA research](GPU-WIDE-THREE-STREET-20261212.md): layout, terminal kernels, matched capacity and convergence, plus limits.
 
+[Action-tree capacity correction and output ledger](GPU-CAPACITY-LEDGER-20261212.md): corrected OOP menus, low-SPR jam, observed vs estimated memory and saved-result costs.
+
 
 ## Research question
 
