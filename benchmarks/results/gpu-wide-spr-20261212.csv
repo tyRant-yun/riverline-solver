@@ -1,0 +1,4 @@
+pot_bb,effective_behind_bb,spr,public_nodes,fold_leaves,showdown_leaves,minimum_tile_explicit_bytes,mode
+20,90,4.50,906864,222760,317520,5893783904,gpu_measured
+16,92,5.75,1138095,286509,392784,7487013308,cpu_layout
+5,97.5,19.50,2180472,611232,724416,15279023520,cpu_layout
