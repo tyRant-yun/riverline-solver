@@ -2,6 +2,9 @@
 
 **English** · [简体中文](README.zh-CN.md) · [Project home](../README.md) · [Baseline identities](BASELINES.md)
 
+[Wide three-street CUDA research](GPU-WIDE-THREE-STREET-20261212.md): layout, terminal kernels, matched capacity and convergence, plus limits.
+
+
 ## Research question
 
 On the **same postflop game at the same verified quality**, can the independent solver return a queryable strategy sooner or use less memory? The workload is no-limit hold’em postflop with two players still eligible to win the pot. Iteration throughput misses convergence; a finish timestamp misses persistence and querying; pruning a tree changes the game being compared.
